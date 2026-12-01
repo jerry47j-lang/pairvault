@@ -19,6 +19,7 @@ import {
   createZeroStartState,
 } from '../data/demoData';
 import { calculateSettlement, toTWD } from '../utils/financeEngine';
+import { playDepositPop, playGoalCelebrate, playSaveChime } from '../utils/soundFx';
 
 const STORAGE_KEY = 'pairvault_calm_v6';
 
@@ -336,6 +337,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
 
     setPaydayModalOpen(false);
+    playDepositPop();
     showToast(`🎉 發薪先存完成！剩下的 NT$${leftToSpend.toLocaleString()} 安心花、不用記帳`);
   };
 
@@ -387,6 +389,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       };
     });
 
+    playSaveChime();
     showToast(
       diff === 0
         ? `✅ 「${targetAcc.name}」餘額完全吻合`
@@ -449,6 +452,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
 
     setCompletingGoalId(null);
+    playGoalCelebrate();
     showToast(
       outcome === 'realized'
         ? `🎉 太棒了！「${goal.name}」已收入夢想回憶牆`
@@ -476,6 +480,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         transactions: [newTx, ...prev.transactions],
       };
     });
+    playSaveChime();
     showToast(`已記下：${newTx.merchant}`, () => {
       setState((prev) => ({
         ...prev,
@@ -655,8 +660,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }),
     }));
     if (reached100) {
+      playGoalCelebrate();
       setCompletingGoalId(goalId);
     } else {
+      playDepositPop();
       showToast(`✨ 已存入 NT$${amount.toLocaleString()}，離夢想更近一步！`);
     }
   };

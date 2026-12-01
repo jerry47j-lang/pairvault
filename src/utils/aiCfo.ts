@@ -194,21 +194,25 @@ function buildLocalSmartAnswer(question: string, state: AppState): string {
   if (/1,000|1000|千萬|退休|幾歲|目標|存到/.test(question)) {
     const target = 10_000_000;
     const gap = Math.max(0, target - nw.netWorth);
-    const monthlySave = Math.max(20000, sankey.savings);
-    // Simple 6% annual compounding approximation
-    let cur = nw.netWorth;
-    let months = 0;
-    while (cur < target && months < 480) {
-      cur = cur * (1 + 0.06 / 12) + monthlySave;
-      months++;
-    }
-    const years = (months / 12).toFixed(1);
+    const monthlySave = Math.max(15000, sankey.savings);
+
+    const calcYears = (annualRate: number) => {
+      let cur = nw.netWorth;
+      let months = 0;
+      while (cur < target && months < 600) {
+        cur = cur * (1 + annualRate / 12) + monthlySave;
+        months++;
+      }
+      return (months / 12).toFixed(1);
+    };
+
     return [
-      `🚀 **財富里程碑模擬（以年化 6% 複利估算）**`,
-      `• 目前總淨值：**${formatMoney(nw.netWorth, currency)}**（距離 1,000 萬還差 ${formatMoney(gap, currency)}）`,
-      `• 以本月儲蓄力 **${formatMoney(monthlySave, currency)} / 月** 加上股息再投入估算：`,
-      `  👉 預計約 **${years} 年後** 就能突破 **NT$1,000 萬** 里程碑！`,
-      `• 若每月多存 NT$5,000，還能再提早約 9 個月達標 ✨`,
+      `🚀 **1,000 萬里程碑三種情境試算**`,
+      `• 目前總淨值：**${formatMoney(nw.netWorth, currency)}**（還差 ${formatMoney(gap, currency)}），以每月存 **${formatMoney(monthlySave, currency)}** 估算：`,
+      `  1. **純存現金（0% 報酬）**：約 **${calcYears(0)} 年**`,
+      `  2. **銀行定存保守（年化 1.5%）**：約 **${calcYears(0.015)} 年**`,
+      `  3. **大盤指數 ETF 參考（年化 6%，依台美股長期歷史平均參考值）**：約 **${calcYears(0.06)} 年**`,
+      `\n💡 以上為理財試算參考，非保證報酬；發薪先存愈早開始，複利效果愈輕鬆！`,
     ].join('\n');
   }
 

@@ -3,7 +3,6 @@ import type { EChartsOption } from 'echarts';
 import {
   Award,
   ChevronRight,
-  Plus,
   Sparkles,
   Wallet,
 } from 'lucide-react';
@@ -160,12 +159,6 @@ export const HomeView: React.FC = () => {
           <div className="absolute left-4 top-3.5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold text-charcoal-900 backdrop-blur">
             {isPersonal ? `${partners[activeUserId].name} 的個人空間` : state.household.name}
           </div>
-          <button
-            onClick={() => openQuickAdd('manual')}
-            className="absolute right-4 top-3.5 inline-flex items-center gap-1 rounded-full bg-charcoal-900/90 px-3.5 py-1.5 text-xs font-extrabold text-white backdrop-blur transition hover:bg-charcoal-900"
-          >
-            <Plus className="h-3.5 w-3.5" /> 記一筆
-          </button>
         </div>
 
         <div className="relative flex flex-col items-center px-5 pb-6 pt-0 text-center">
@@ -221,6 +214,42 @@ export const HomeView: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* 1.5 DAILY 10-SECOND MICRO-RITUAL — Why users happily open the app every day! */}
+      {visibleGoals.length > 0 && (
+        <section className="home-card rounded-[26px] p-5">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <div className="text-xs font-extrabold text-charcoal-900 dark:text-white">
+                🌿 今日 10 秒小確幸存錢（點一下馬上撥進夢想）
+              </div>
+              <p className="mt-0.5 text-[11px] text-charcoal-500">
+                今天少買一杯飲料或自己煮飯？點一下立刻把省下的錢送進「{visibleGoals[0].name}」！
+              </p>
+            </div>
+          </div>
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            {[
+              { label: '少喝一杯飲料', amount: 65 },
+              { label: '自己煮省一餐', amount: 150 },
+              { label: '今日零衝動消費', amount: 250 },
+            ].map((win) => (
+              <button
+                key={win.label}
+                onClick={() => contributeGoal(visibleGoals[0].id, win.amount)}
+                className="flex flex-col items-center justify-center rounded-2xl border border-mist-200 bg-mist-50 px-2 py-2.5 text-center transition hover:border-charcoal-800 hover:bg-white active:scale-95 dark:border-charcoal-700 dark:bg-charcoal-800 dark:hover:border-white"
+              >
+                <span className="text-xs font-extrabold text-sage-600 tabular-nums dark:text-emerald-400">
+                  +${win.amount}
+                </span>
+                <span className="mt-0.5 text-[11px] font-bold text-charcoal-700 dark:text-slate-200">
+                  {win.label}
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* 2. ACTIVE DREAM GOALS — With 100% Completion Celebration -> Memory Wall OR Convert to Asset! */}
       <section>

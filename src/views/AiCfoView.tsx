@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Bot, Copy, ExternalLink, KeyRound, Send, Sparkles } from 'lucide-react';
+import { Bot, Copy, KeyRound, Send, Sparkles } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { askAiCfo } from '../utils/aiCfo';
 import { SHARE_ARK_URL } from '../data/demoData';
@@ -171,20 +171,13 @@ export const AiCfoView: React.FC = () => {
           </ul>
         </div>
 
-        <div className="charcoal-card rounded-[28px] p-5">
-          <div className="text-[11px] font-bold tracking-widest text-mist-300">質感理財</div>
-          <h4 className="mt-1 text-base font-extrabold text-white">一起下載方舟</h4>
-          <p className="mt-1 text-xs text-slate-300">
-            把舒適、簡單的理財方式分享給在意的人。
+        <div className="home-card rounded-[28px] p-5">
+          <div className="text-xs font-extrabold text-charcoal-900 dark:text-white">
+            分享給伴侶或朋友
+          </div>
+          <p className="mt-1 text-xs text-charcoal-500 dark:text-slate-300">
+            點擊任一回覆下方的「複製分享」，即可附上推薦連結一起開啟質感理財。
           </p>
-          <a
-            href={SHARE_ARK_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-white py-2.5 text-xs font-extrabold text-charcoal-900 hover:bg-mist-100"
-          >
-            前往下載方舟 <ExternalLink className="h-3.5 w-3.5" />
-          </a>
         </div>
       </div>
     </div>

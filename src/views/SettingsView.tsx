@@ -11,8 +11,11 @@ import {
   RotateCcw,
   ShieldCheck,
   Upload,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { isSoundEnabled, playDepositPop, setSoundEnabled } from '../utils/soundFx';
 import { parseCsvTransactions } from '../utils/financeEngine';
 import { CurrencyCode } from '../types/finance';
 import { SHARE_ARK_URL } from '../data/demoData';
@@ -39,6 +42,7 @@ export const SettingsView: React.FC = () => {
 
   const [csvText, setCsvText] = useState('');
   const [importScope, setImportScope] = useState<'shared' | 'personal'>('shared');
+  const [soundOn, setSoundOn] = useState(() => isSoundEnabled());
 
   const handleCsvImport = (raw: string) => {
     const defaultAcc = state.accounts.find((a) => a.scope === importScope) ?? state.accounts[0];
@@ -64,12 +68,26 @@ export const SettingsView: React.FC = () => {
             </h3>
             <p className="text-xs text-charcoal-500">直接修改即刻自動存檔於你的裝置</p>
           </div>
-          <button
-            onClick={() => setTourOpen(true)}
-            className="inline-flex items-center gap-1 rounded-xl border border-mist-200 bg-mist-50 px-3 py-1.5 text-xs font-bold text-charcoal-700 hover:bg-mist-100 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-slate-200"
-          >
-            <HelpCircle className="h-3.5 w-3.5" /> 質感理財 4 大特色
-          </button>
+          <div className="flex gap-2">
+            <button
+              onClick={() => {
+                const next = !soundOn;
+                setSoundOn(next);
+                setSoundEnabled(next);
+                if (next) playDepositPop();
+              }}
+              className="inline-flex items-center gap-1 rounded-xl border border-mist-200 bg-mist-50 px-3 py-1.5 text-xs font-bold text-charcoal-700 hover:bg-mist-100 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-slate-200"
+            >
+              {soundOn ? <Volume2 className="h-3.5 w-3.5 text-sage-600" /> : <VolumeX className="h-3.5 w-3.5" />}
+              {soundOn ? '療癒音效：開' : '療癒音效：關'}
+            </button>
+            <button
+              onClick={() => setTourOpen(true)}
+              className="inline-flex items-center gap-1 rounded-xl border border-mist-200 bg-mist-50 px-3 py-1.5 text-xs font-bold text-charcoal-700 hover:bg-mist-100 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-slate-200"
+            >
+              <HelpCircle className="h-3.5 w-3.5" /> 質感理財 4 大特色
+            </button>
+          </div>
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">

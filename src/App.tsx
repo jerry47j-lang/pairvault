@@ -92,7 +92,7 @@ const AppShell: React.FC = () => {
             onClick={() => openQuickAdd('manual')}
             className="flex w-full items-center justify-center gap-2 rounded-2xl bg-charcoal-900 py-3 text-xs font-extrabold text-white shadow-home-dark transition hover:bg-charcoal-800 active:scale-[0.98] dark:bg-white dark:text-charcoal-900"
           >
-            <Plus className="h-4 w-4" /> 記下一筆
+            <Plus className="h-4 w-4" /> 記開銷 / 收入
             <kbd className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-[10px] dark:bg-charcoal-900/15">
               N
             </kbd>

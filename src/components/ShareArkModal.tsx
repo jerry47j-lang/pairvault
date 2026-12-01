@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Copy, ExternalLink, HeartHandshake, Share2, X } from 'lucide-react';
+import { Check, Copy, HeartHandshake, Share2, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { SHARE_ARK_URL } from '../data/demoData';
 
@@ -57,22 +57,13 @@ export const ShareArkModal: React.FC = () => {
             <div className="mt-4 flex items-center justify-between rounded-xl bg-white/10 px-3 py-2">
               <span className="truncate font-mono text-xs text-mist-100">{SHARE_ARK_URL}</span>
               <button
-                onClick={() => handleCopy(shareText, 'ark', '✅ 已複製推薦文案與方舟連結')}
-                className="ml-2 inline-flex shrink-0 items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-charcoal-900 hover:bg-mist-100"
+                onClick={() => handleCopy(shareText, 'ark', '✅ 已複製推薦文案與分享連結，快傳給朋友吧！')}
+                className="ml-2 inline-flex shrink-0 items-center gap-1 rounded-lg bg-white px-3 py-1.5 text-xs font-extrabold text-charcoal-900 hover:bg-mist-100"
               >
                 {copiedKey === 'ark' ? <Check className="h-3.5 w-3.5 text-sage-600" /> : <Copy className="h-3.5 w-3.5" />}
-                {copiedKey === 'ark' ? '已複製' : '複製'}
+                {copiedKey === 'ark' ? '已複製' : '複製給朋友'}
               </button>
             </div>
-
-            <a
-              href={SHARE_ARK_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-white py-2.5 text-xs font-extrabold text-charcoal-900 hover:bg-mist-100"
-            >
-              立即前往下載方舟 <ExternalLink className="h-3.5 w-3.5" />
-            </a>
           </div>
 
           <div className="flex items-center justify-between rounded-2xl border border-mist-200 bg-mist-50 px-4 py-3 dark:border-charcoal-700 dark:bg-charcoal-800">
