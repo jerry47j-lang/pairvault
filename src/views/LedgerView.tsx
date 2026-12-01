@@ -184,7 +184,7 @@ export const LedgerView: React.FC = () => {
           onClick={() => setCheckInModalOpen(true)}
           className="font-extrabold text-sage-600 underline hover:opacity-80 dark:text-emerald-300"
         >
-          月底 30 秒對齊餘額 →
+          直接更新銀行餘額 →
         </button>
       </div>
 

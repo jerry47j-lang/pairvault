@@ -379,7 +379,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           exchangeRateSnapshot: 1,
           categoryId: diff < 0 ? 'food' : 'freelance',
           date: today,
-          merchant: diff < 0 ? '日常小確幸（餘額自動對齊）' : '餘額盤點增加',
+          merchant: diff < 0 ? '日常零花（餘額更新）' : '餘額更新增加',
           note: '月底 30 秒輕鬆校準，免找發票',
           isSettled: true,
           reactions: [],
@@ -402,7 +402,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       diff === 0
         ? `✅ 「${targetAcc.name}」餘額完全吻合`
         : reconcileAsDailyJoy
-        ? `✨ 已溫柔對齊「${targetAcc.name}」（差額已自動歸類，免找發票）`
+        ? `✅ 已更新「${targetAcc.name}」最新餘額`
         : `✅ 已更新「${targetAcc.name}」最新餘額`
     );
   };

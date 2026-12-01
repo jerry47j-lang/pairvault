@@ -442,7 +442,7 @@ export const WealthView: React.FC = () => {
                         }}
                         className="inline-flex items-center gap-1 rounded-xl bg-charcoal-900 px-3 py-1.5 text-xs font-extrabold text-white dark:bg-white dark:text-charcoal-900"
                       >
-                        <Check className="h-3.5 w-3.5" /> 對齊
+                        <Check className="h-3.5 w-3.5" /> 儲存
                       </button>
                       <button
                         onClick={() => setEditingAccId(null)}
