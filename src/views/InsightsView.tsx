@@ -13,7 +13,7 @@ import { MoneyText } from '../components/MoneyText';
 import { AiCfoView } from './AiCfoView';
 
 export const InsightsView: React.FC = () => {
-  const { state, addGoal, contributeGoal } = useApp();
+  const { state, addGoal, setDepositingGoalId, setCompletingGoalId } = useApp();
   const [innerTab, setInnerTab] = useState<'flow' | 'ai'>('flow');
   const [showNewGoal, setShowNewGoal] = useState(false);
   const [goalName, setGoalName] = useState('');
@@ -189,41 +189,52 @@ export const InsightsView: React.FC = () => {
                   onClick={() => setShowNewGoal((v) => !v)}
                   className="inline-flex items-center gap-1 rounded-xl border border-mist-300 bg-mist-50 px-3 py-1 text-xs font-bold text-charcoal-800 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
                 >
-                  <Plus className="h-3 w-3" /> 新增
+                  <Plus className="h-3 w-3" /> {showNewGoal ? '收起' : '新增夢想'}
                 </button>
               </div>
 
               {showNewGoal && (
-                <form onSubmit={handleCreateGoal} className="mt-3 flex flex-wrap gap-2">
-                  <input
-                    value={goalEmoji}
-                    onChange={(e) => setGoalEmoji(e.target.value)}
-                    className="w-12 rounded-xl border border-mist-200 bg-mist-50 px-2 py-1.5 text-center dark:border-charcoal-700 dark:bg-charcoal-800"
-                  />
-                  <input
-                    value={goalName}
-                    onChange={(e) => setGoalName(e.target.value)}
-                    placeholder="夢想名稱"
-                    className="flex-1 rounded-xl border border-mist-200 bg-mist-50 px-3 py-1.5 text-xs dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
-                  />
-                  <input
-                    type="number"
-                    value={goalTarget}
-                    onChange={(e) => setGoalTarget(Number(e.target.value))}
-                    className="w-28 rounded-xl border border-mist-200 bg-mist-50 px-3 py-1.5 text-xs tabular-nums dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
-                  />
-                  <button
-                    type="submit"
-                    className="rounded-xl bg-charcoal-900 px-4 py-1.5 text-xs font-extrabold text-white dark:bg-white dark:text-charcoal-900"
-                  >
-                    建立
-                  </button>
+                <form
+                  onSubmit={handleCreateGoal}
+                  className="mt-3 space-y-2.5 rounded-2xl border border-mist-200 bg-mist-50/90 p-3.5 dark:border-charcoal-700 dark:bg-charcoal-800/80"
+                >
+                  <div className="text-[11px] font-extrabold text-charcoal-700 dark:text-slate-200">
+                    建立新的夢想存錢罐
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <input
+                      value={goalEmoji}
+                      onChange={(e) => setGoalEmoji(e.target.value)}
+                      aria-label="圖示"
+                      className="w-12 rounded-xl border border-mist-200 bg-white px-2 py-1.5 text-center dark:border-charcoal-700 dark:bg-charcoal-900"
+                    />
+                    <input
+                      value={goalName}
+                      onChange={(e) => setGoalName(e.target.value)}
+                      placeholder="夢想名稱（如：日本旅行）"
+                      className="min-w-[140px] flex-1 rounded-xl border border-mist-200 bg-white px-3 py-1.5 text-xs dark:border-charcoal-700 dark:bg-charcoal-900 dark:text-white"
+                    />
+                    <input
+                      type="number"
+                      value={goalTarget}
+                      onChange={(e) => setGoalTarget(Number(e.target.value))}
+                      placeholder="目標總金額"
+                      className="w-28 rounded-xl border border-mist-200 bg-white px-3 py-1.5 text-xs tabular-nums dark:border-charcoal-700 dark:bg-charcoal-900 dark:text-white"
+                    />
+                    <button
+                      type="submit"
+                      className="rounded-xl bg-charcoal-900 px-4 py-1.5 text-xs font-extrabold text-white dark:bg-white dark:text-charcoal-900"
+                    >
+                      建立夢想
+                    </button>
+                  </div>
                 </form>
               )}
 
               <div className="mt-4 space-y-3">
                 {visibleGoals.map((goal) => {
                   const pct = Math.min(100, Math.round((goal.currentAmount / goal.targetAmount) * 100));
+                  const isComplete = goal.currentAmount >= goal.targetAmount;
                   const mePct =
                     goal.currentAmount > 0
                       ? Math.round((goal.meContributed / goal.currentAmount) * 100)
@@ -251,12 +262,21 @@ export const InsightsView: React.FC = () => {
                           <MoneyText amountTWD={goal.targetAmount} compact />
                           {goal.scope === 'shared' && ` · ${partners.me.name} ${mePct}%`}
                         </span>
-                        <button
-                          onClick={() => contributeGoal(goal.id, 5000)}
-                          className="rounded-lg border border-mist-300 bg-white px-2.5 py-0.5 font-bold text-charcoal-800 hover:bg-charcoal-900 hover:text-white dark:border-charcoal-600 dark:bg-charcoal-900 dark:text-slate-200"
-                        >
-                          +$5,000
-                        </button>
+                        {isComplete ? (
+                          <button
+                            onClick={() => setCompletingGoalId(goal.id)}
+                            className="rounded-lg bg-sage-600 px-2.5 py-1 font-extrabold text-white hover:bg-sage-500"
+                          >
+                            🎉 達標！下一步
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => setDepositingGoalId(goal.id)}
+                            className="rounded-lg border border-mist-300 bg-white px-2.5 py-1 font-bold text-charcoal-800 hover:bg-charcoal-900 hover:text-white dark:border-charcoal-600 dark:bg-charcoal-900 dark:text-slate-200"
+                          >
+                            存錢進去
+                          </button>
+                        )}
                       </div>
                     </div>
                   );

@@ -23,6 +23,7 @@ import { GuidedTourModal } from './components/GuidedTourModal';
 import { PaydayRitualModal } from './components/PaydayRitualModal';
 import { CheckInModal } from './components/CheckInModal';
 import { GoalCompleteModal } from './components/GoalCompleteModal';
+import { GoalDepositModal } from './components/GoalDepositModal';
 import { QuickAddModal } from './components/QuickAddModal';
 import { ShareArkModal } from './components/ShareArkModal';
 import { SettlementModal } from './components/SettlementModal';
@@ -56,6 +57,7 @@ const AppShell: React.FC = () => {
     setTourOpen,
     markAllNotificationsRead,
     toast,
+    dismissToast,
   } = useApp();
 
   const [notifOpen, setNotifOpen] = useState(false);
@@ -334,18 +336,27 @@ const AppShell: React.FC = () => {
       <PaydayRitualModal />
       <CheckInModal />
       <GoalCompleteModal />
+      <GoalDepositModal />
       <QuickAddModal />
       <ShareArkModal />
       <SettlementModal />
 
-      {/* Undo Toast */}
+      {/* Lightweight Top Toast (short 1.8s, never blocks bottom controls, tap to dismiss) */}
       {toast && (
-        <div className="fixed bottom-24 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-2xl bg-charcoal-900 px-4 py-3 text-xs font-bold text-white shadow-home-float dark:bg-white dark:text-charcoal-900 lg:bottom-6 animate-slide-up">
-          <span>{toast.text}</span>
+        <div
+          onClick={dismissToast}
+          role="status"
+          className="fixed left-1/2 top-16 z-50 flex max-w-[90vw] -translate-x-1/2 cursor-pointer items-center gap-2.5 rounded-full bg-charcoal-900/95 px-4 py-2 text-xs font-bold text-white shadow-home-float backdrop-blur dark:bg-white/95 dark:text-charcoal-900 animate-fade-in"
+        >
+          <span className="truncate">{toast.text}</span>
           {toast.undoAction && (
             <button
-              onClick={toast.undoAction}
-              className="inline-flex items-center gap-1 rounded-lg bg-white/15 px-2.5 py-1 text-[11px] font-extrabold hover:bg-white/25 dark:bg-charcoal-900/15"
+              onClick={(e) => {
+                e.stopPropagation();
+                toast.undoAction?.();
+                dismissToast();
+              }}
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-extrabold hover:bg-white/25 dark:bg-charcoal-900/15"
             >
               <RotateCcw className="h-3 w-3" /> 復原
             </button>

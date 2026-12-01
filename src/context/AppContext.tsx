@@ -49,8 +49,11 @@ interface AppContextValue {
   setCheckInModalOpen: (open: boolean) => void;
   completingGoalId: string | null;
   setCompletingGoalId: (id: string | null) => void;
+  depositingGoalId: string | null;
+  setDepositingGoalId: (id: string | null) => void;
   toast: ToastMessage | null;
   showToast: (text: string, undoAction?: () => void) => void;
+  dismissToast: () => void;
 
   // Core Navigation & Profile
   setActiveView: (view: SpaceView) => void;
@@ -155,6 +158,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [paydayModalOpen, setPaydayModalOpen] = useState(false);
   const [checkInModalOpen, setCheckInModalOpen] = useState(false);
   const [completingGoalId, setCompletingGoalId] = useState<string | null>(null);
+  const [depositingGoalId, setDepositingGoalId] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   const setActiveTab = useCallback((tab: NavTab) => {
@@ -183,7 +187,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setToast({ id, text, undoAction });
     setTimeout(() => {
       setToast((prev) => (prev?.id === id ? null : prev));
-    }, 5200);
+    }, undoAction ? 3200 : 1800);
+  }, []);
+
+  const dismissToast = useCallback(() => {
+    setToast(null);
   }, []);
 
   useEffect(() => {
@@ -761,8 +769,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setCheckInModalOpen,
         completingGoalId,
         setCompletingGoalId,
+        depositingGoalId,
+        setDepositingGoalId,
         toast,
         showToast,
+        dismissToast,
         setActiveView,
         setActiveUserId,
         updatePartnerName,
