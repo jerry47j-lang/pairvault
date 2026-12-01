@@ -263,6 +263,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       params.goalCover,
       params.isSolo
     );
+    next.household.isSoloMode = params.isSolo;
     setState(next);
     showToast('✨ 專屬質感理財空間已建立並自動存檔於本機！');
   };
@@ -349,11 +350,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast(`🎉 發薪先存完成！剩下的 NT$${leftToSpend.toLocaleString()} 安心花、不用記帳`);
   };
 
-  // Anti-OCD Superpower #2: 30-Second Balance Check-in + "一鍵隨它去（日常小確幸對齊）"
+  // Direct Balance Update: strictly updates bank/cash balance ONLY (never pollutes 本月收入!)
   const updateAccountBalance: AppContextValue['updateAccountBalance'] = (
     accountId,
-    newBalance,
-    reconcileAsDailyJoy
+    newBalance
   ) => {
     const today = new Date().toISOString().slice(0, 10);
     const targetAcc = state.accounts.find((a) => a.id === accountId);
@@ -365,34 +365,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         a.id === accountId ? { ...a, balance: newBalance, lastUpdated: today } : a
       );
 
-      let nextTxs = prev.transactions;
-      if (reconcileAsDailyJoy && diff !== 0) {
-        const joyTx: Transaction = {
-          id: `tx_reconcile_${Date.now()}`,
-          ownerId: prev.activeUserId,
-          paidBy: prev.activeUserId,
-          accountId,
-          scope: targetAcc.scope,
-          type: diff < 0 ? 'expense' : 'income',
-          amount: Math.abs(diff),
-          currency: targetAcc.currency,
-          exchangeRateSnapshot: 1,
-          categoryId: diff < 0 ? 'food' : 'freelance',
-          date: today,
-          merchant: diff < 0 ? '日常零花（餘額更新）' : '餘額更新增加',
-          note: '月底 30 秒輕鬆校準，免找發票',
-          isSettled: true,
-          reactions: [],
-          comments: [],
-          createdAt: new Date().toISOString(),
-        };
-        nextTxs = [joyTx, ...prev.transactions];
-      }
-
       return {
         ...prev,
         accounts: updatedAccounts,
-        transactions: nextTxs,
         checkInCount: prev.checkInCount + 1,
       };
     });
@@ -400,9 +375,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     playSaveChime();
     showToast(
       diff === 0
-        ? `✅ 「${targetAcc.name}」餘額完全吻合`
-        : reconcileAsDailyJoy
-        ? `✅ 已更新「${targetAcc.name}」最新餘額`
+        ? `✅ 「${targetAcc.name}」餘額沒有變動`
         : `✅ 已更新「${targetAcc.name}」最新餘額`
     );
   };

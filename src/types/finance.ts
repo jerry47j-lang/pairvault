@@ -163,6 +163,7 @@ export interface NetWorthSnapshot {
 export interface HouseholdConfig {
   name: string;
   inviteCode: string;
+  isSoloMode?: boolean;
   primaryCurrency: CurrencyCode;
   paydayStart: number; // 1..28
   defaultSplitMeRatio: number; // e.g. 0.6

@@ -125,6 +125,10 @@ export const GoalDepositModal: React.FC = () => {
             </div>
           </div>
 
+          <p className="rounded-xl bg-mist-50 px-3 py-2 text-[11px] leading-relaxed text-charcoal-500 dark:bg-charcoal-800/80 dark:text-slate-400">
+            💡 這筆錢是從你現有存款中「標記留給這個夢想」，幫你鎖住不被花掉，所以總資產數字不會改變。
+          </p>
+
           <button
             type="submit"
             disabled={parsedAmount <= 0}

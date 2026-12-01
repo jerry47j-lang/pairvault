@@ -20,6 +20,7 @@ import {
   toTWD,
 } from '../utils/financeEngine';
 import { EChartBox } from '../components/EChartBox';
+import { InfoTip } from '../components/InfoTip';
 import { MoneyText } from '../components/MoneyText';
 import { AccountType, CurrencyCode } from '../types/finance';
 
@@ -228,7 +229,11 @@ export const WealthView: React.FC = () => {
           <div>
             <div className="flex items-center gap-1.5 text-xs font-semibold text-mist-300">
               <TrendingUp className="h-4 w-4" />
-              {includeFamilyTotal ? '全家庭合計淨資產' : '目前空間淨資產'}
+              {includeFamilyTotal ? '全家庭合計淨資產' : '目前銀行與現金總資產'}
+              <InfoTip
+                title="銀行與資產總覽"
+                text="管理你所有的銀行活存、現金與投資帳戶。隨時可以點「更新目前餘額」改成網銀最新數字，這裡只記錄你現在擁有多少錢，不會影響本月收入。"
+              />
             </div>
             <div className="mt-1 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
               <MoneyText amountTWD={nw.netWorth} />
@@ -248,7 +253,7 @@ export const WealthView: React.FC = () => {
               onClick={() => setCheckInModalOpen(true)}
               className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-extrabold text-charcoal-900 hover:bg-mist-100"
             >
-              <Sparkles className="h-3.5 w-3.5" /> 30 秒盤點餘額
+              <Sparkles className="h-3.5 w-3.5" /> 更新目前餘額
             </button>
             <button
               onClick={() => setIncludeFamilyTotal((v) => !v)}

@@ -16,6 +16,7 @@ import {
   toTWD,
 } from '../utils/financeEngine';
 import { EChartBox } from '../components/EChartBox';
+import { InfoTip } from '../components/InfoTip';
 import { MoneyText } from '../components/MoneyText';
 import { ServiceBadge } from '../components/ServiceBadge';
 import { UserAvatar } from '../components/UserAvatar';
@@ -54,15 +55,17 @@ const StepHeader: React.FC<{
   step: string;
   title: string;
   subtitle?: string;
+  tip?: string;
   action?: React.ReactNode;
-}> = ({ step, title, subtitle, action }) => (
+}> = ({ step, title, subtitle, tip, action }) => (
   <div className="mb-2.5 flex items-end justify-between gap-2 px-1">
     <div>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5">
         <span className="rounded-md bg-mist-200/90 px-1.5 py-0.5 text-[10px] font-extrabold tracking-wider text-charcoal-600 dark:bg-charcoal-800 dark:text-slate-300">
           {step}
         </span>
         <h3 className="text-sm font-extrabold text-charcoal-900 dark:text-white">{title}</h3>
+        {tip && <InfoTip title={title} text={tip} />}
       </div>
       {subtitle && <p className="mt-0.5 text-[11px] text-charcoal-500">{subtitle}</p>}
     </div>
@@ -174,6 +177,7 @@ export const HomeView: React.FC = () => {
           step="01"
           title={isPersonal ? '目前有多少錢' : '我們共同累積了多少錢'}
           subtitle="打開先看一眼總資產，偶爾更新銀行餘額就能掌握全貌"
+          tip="這裡是你所有銀行帳戶與現金的總和。點「更新目前餘額」可以直接把數字改成網銀現在的金額，不會影響到「本月收入」。"
         />
         <div className="home-card overflow-hidden rounded-[30px]">
           <div className="relative h-28 w-full overflow-hidden bg-mist-200 sm:h-36">
@@ -225,16 +229,23 @@ export const HomeView: React.FC = () => {
             <div className="mt-4 grid w-full max-w-sm grid-cols-2 gap-2.5">
               <button
                 onClick={() => setCheckInModalOpen(true)}
-                className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-mist-200 bg-mist-50 px-3 py-2.5 text-xs font-extrabold text-charcoal-900 transition hover:bg-mist-100 active:scale-[0.98] dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
+                className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-mist-200 bg-mist-50 px-3 py-2.5 text-xs font-extrabold text-charcoal-900 transition hover:border-charcoal-400 hover:bg-white active:scale-[0.98] dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
               >
                 <Sparkles className="h-3.5 w-3.5 text-sage-600 dark:text-emerald-400" /> 更新目前餘額
               </button>
-              <button
-                onClick={() => setPaydayModalOpen(true)}
-                className="inline-flex items-center justify-center gap-1.5 rounded-2xl bg-charcoal-900 px-3 py-2.5 text-xs font-extrabold text-white transition hover:bg-charcoal-800 active:scale-[0.98] dark:bg-white dark:text-charcoal-900"
-              >
-                <Wallet className="h-3.5 w-3.5" /> 發薪先存再花
-              </button>
+              <div className="flex items-center gap-1 rounded-2xl border border-mist-200 bg-mist-50 pr-1.5 transition hover:border-charcoal-400 hover:bg-white dark:border-charcoal-700 dark:bg-charcoal-800">
+                <button
+                  onClick={() => setPaydayModalOpen(true)}
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 py-2.5 pl-3 text-xs font-extrabold text-charcoal-900 active:scale-[0.98] dark:text-white"
+                >
+                  <Wallet className="h-3.5 w-3.5 text-charcoal-600 dark:text-slate-300" /> 發薪日分配
+                </button>
+                <InfoTip
+                  align="right"
+                  title="發薪日分配（每月按一次就好）"
+                  text="領薪水那天按一下：先決定這筆薪水要撥多少進夢想、多少放家用，剩下的就能完全安心花，不用天天記帳。"
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -245,7 +256,8 @@ export const HomeView: React.FC = () => {
         <StepHeader
           step="02"
           title="這個月收支節奏"
-          subtitle="大筆開銷記一下，小錢不用煩，看得出本月多存了多少就好"
+          subtitle="只計算這個月新賺的薪水與記下的開銷，不包含原本銀行存款"
+          tip="本月收入只計算你這個月新賺到的薪水、打工或獎金；更新既有銀行餘額不會灌水在這裡，數字更乾淨真實。"
           action={
             <button
               onClick={() => setActiveTab('ledger')}
@@ -292,6 +304,7 @@ export const HomeView: React.FC = () => {
           step="03"
           title={isPersonal ? '夢想存錢罐' : '我們一起存的夢想'}
           subtitle="隨時想存多少就存多少；存滿 100% 可收入回憶牆或轉成正式資產"
+          tip="幫想實現的目標建立專屬進度條！點「存錢進去」可以輸入任意金額（例如 800 元），只是幫你把錢標記保留起來不亂花。"
           action={
             <button
               onClick={() => setActiveTab('insights')}
@@ -474,6 +487,7 @@ export const HomeView: React.FC = () => {
             step="04"
             title="接下來要繳的固定帳單"
             subtitle="提前提醒，不怕月底突然被扣款嚇到"
+            tip="記錄房租、電信費、Netflix、Spotify 等每個月會固定扣款的項目，快到扣款日時在這裡先提醒你。"
             action={
               <button
                 onClick={() => setActiveTab('ledger')}

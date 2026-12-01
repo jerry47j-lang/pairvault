@@ -39,8 +39,8 @@ import { SettingsView } from './views/SettingsView';
 const PRIMARY_NAV: { id: NavTab; label: string; shortLabel: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'home', label: '首頁總覽', shortLabel: '首頁', icon: Home },
   { id: 'ledger', label: '生活帳本', shortLabel: '帳本', icon: BookOpen },
-  { id: 'wealth', label: '資產配息', shortLabel: '資產', icon: TrendingUp },
-  { id: 'insights', label: '金錢流向', shortLabel: '流向', icon: Waves },
+  { id: 'wealth', label: '銀行與資產', shortLabel: '資產', icon: TrendingUp },
+  { id: 'insights', label: '夢想與分析', shortLabel: '夢想', icon: Waves },
 ];
 
 const AppShell: React.FC = () => {
@@ -122,35 +122,39 @@ const AppShell: React.FC = () => {
           })}
         </nav>
 
-        {/* Demo Persona Toggle + Share 方舟 */}
+        {/* Demo Persona Toggle (hidden in solo mode!) + Share */}
         <div className="border-t border-mist-200 p-4 dark:border-charcoal-800">
-          <div className="mb-1.5 text-[10px] font-bold text-charcoal-500">
-            切換成員視角（實測隱私隔離）
-          </div>
-          <div className="grid grid-cols-2 gap-1 rounded-xl bg-mist-100 p-1 dark:bg-charcoal-800">
-            {(['me', 'partner'] as const).map((pid) => {
-              const p = state.partners[pid];
-              const active = state.activeUserId === pid;
-              return (
-                <button
-                  key={pid}
-                  onClick={() => setActiveUserId(pid)}
-                  className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-bold transition ${
-                    active
-                      ? 'bg-white text-charcoal-900 shadow-sm dark:bg-charcoal-900 dark:text-white'
-                      : 'text-charcoal-500 hover:text-charcoal-900 dark:text-slate-400'
-                  }`}
-                >
-                  <UserAvatar id={pid} name={p.name} size="xs" />
-                  <span>{p.name}</span>
-                </button>
-              );
-            })}
-          </div>
+          {!state.household.isSoloMode && (
+            <>
+              <div className="mb-1.5 text-[10px] font-bold text-charcoal-500">
+                切換成員視角（實測隱私隔離）
+              </div>
+              <div className="mb-3 grid grid-cols-2 gap-1 rounded-xl bg-mist-100 p-1 dark:bg-charcoal-800">
+                {(['me', 'partner'] as const).map((pid) => {
+                  const p = state.partners[pid];
+                  const active = state.activeUserId === pid;
+                  return (
+                    <button
+                      key={pid}
+                      onClick={() => setActiveUserId(pid)}
+                      className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-bold transition ${
+                        active
+                          ? 'bg-white text-charcoal-900 shadow-sm dark:bg-charcoal-900 dark:text-white'
+                          : 'text-charcoal-500 hover:text-charcoal-900 dark:text-slate-400'
+                      }`}
+                    >
+                      <UserAvatar id={pid} name={p.name} size="xs" />
+                      <span>{p.name}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
 
           <button
             onClick={() => setShareModalOpen(true)}
-            className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-mist-200 bg-mist-50 py-2 text-xs font-bold text-charcoal-800 hover:bg-mist-100 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-slate-200"
+            className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-mist-200 bg-mist-50 py-2 text-xs font-bold text-charcoal-800 hover:bg-mist-100 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-slate-200"
           >
             <Share2 className="h-3.5 w-3.5" /> 分享給朋友 / 邀請
           </button>
@@ -194,13 +198,15 @@ const AppShell: React.FC = () => {
                 <span className="hidden sm:inline">怎麼用</span>
               </button>
 
-              <button
-                onClick={() => setActiveUserId(state.activeUserId === 'me' ? 'partner' : 'me')}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-mist-200 bg-white px-2.5 py-1.5 text-xs font-bold text-charcoal-700 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white lg:hidden"
-              >
-                <UserAvatar id={state.activeUserId} name={state.partners[state.activeUserId].name} size="xs" />
-                <span>{state.partners[state.activeUserId].name}</span>
-              </button>
+              {!state.household.isSoloMode && (
+                <button
+                  onClick={() => setActiveUserId(state.activeUserId === 'me' ? 'partner' : 'me')}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-mist-200 bg-white px-2.5 py-1.5 text-xs font-bold text-charcoal-700 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white lg:hidden"
+                >
+                  <UserAvatar id={state.activeUserId} name={state.partners[state.activeUserId].name} size="xs" />
+                  <span>{state.partners[state.activeUserId].name}</span>
+                </button>
+              )}
 
               <button
                 onClick={togglePrivacyBlur}

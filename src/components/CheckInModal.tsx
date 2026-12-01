@@ -59,7 +59,7 @@ export const CheckInModal: React.FC = () => {
 
         <div className="space-y-4 p-6">
           <p className="text-xs leading-relaxed text-charcoal-600 dark:text-slate-300">
-            瞄一眼網銀，把下方改成<strong className="font-bold text-charcoal-900 dark:text-white">現在的真實餘額</strong>直接覆蓋就好。中間漏記的小零錢系統會自動幫你歸入「日常雜支」，完全不用自己算。
+            瞄一眼網銀，把下方改成<strong className="font-bold text-charcoal-900 dark:text-white">現在的真實餘額</strong>直接覆蓋就好。這裡只會更新你的總資產，不會影響「本月收入」。
           </p>
 
           <div className="space-y-3">
@@ -100,7 +100,7 @@ export const CheckInModal: React.FC = () => {
                     >
                       {diff > 0
                         ? `比上次增加 +${diff.toLocaleString()} → 儲存後直接更新總資產`
-                        : `比上次少 ${Math.abs(diff).toLocaleString()} → 儲存後直接覆蓋，少掉的金額自動記為日常雜支`}
+                        : `比上次少 ${Math.abs(diff).toLocaleString()} → 儲存後直接更新總資產`}
                     </div>
                   )}
                 </div>

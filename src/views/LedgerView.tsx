@@ -15,6 +15,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { calculateSettlement, filterBySpace, toTWD } from '../utils/financeEngine';
 import { EChartBox } from '../components/EChartBox';
+import { InfoTip } from '../components/InfoTip';
 import { MoneyText } from '../components/MoneyText';
 import { UserAvatar } from '../components/UserAvatar';
 
@@ -188,43 +189,56 @@ export const LedgerView: React.FC = () => {
         </button>
       </div>
 
-      {/* OsidOri 3-Tab Sub-Navigation: 收支明細 | 支出分擔 | 收支日曆 */}
+      {/* Sub-Navigation: 收支明細 | 支出分擔 (couple mode only) | 收支日曆 */}
       <div className="home-card flex flex-wrap items-center justify-between gap-3 rounded-[26px] p-3">
-        <div className="flex flex-1 rounded-2xl bg-mist-100 p-1 dark:bg-charcoal-800 sm:flex-none">
-          {(
-            [
-              ['list', '收支明細', List],
-              ['split', '支出分擔', PieChart],
-              ['calendar', '收支日曆', Calendar],
-            ] as const
-          ).map(([id, label, Icon]) => (
-            <button
-              key={id}
-              onClick={() => setLedgerTab(id)}
-              className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition sm:flex-none ${
-                ledgerTab === id
-                  ? 'bg-charcoal-900 text-white shadow-sm dark:bg-white dark:text-charcoal-900'
-                  : 'text-charcoal-600 dark:text-slate-400'
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5" />
-              <span>{label}</span>
-            </button>
-          ))}
+        <div className="flex flex-1 items-center gap-1.5 sm:flex-none">
+          <div className="flex flex-1 rounded-2xl bg-mist-100 p-1 dark:bg-charcoal-800 sm:flex-none">
+            {(
+              state.household.isSoloMode
+                ? ([
+                    ['list', '收支明細', List],
+                    ['calendar', '收支日曆', Calendar],
+                  ] as const)
+                : ([
+                    ['list', '收支明細', List],
+                    ['split', '支出分擔', PieChart],
+                    ['calendar', '收支日曆', Calendar],
+                  ] as const)
+            ).map(([id, label, Icon]) => (
+              <button
+                key={id}
+                onClick={() => setLedgerTab(id)}
+                className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition sm:flex-none ${
+                  ledgerTab === id
+                    ? 'bg-charcoal-900 text-white shadow-sm dark:bg-white dark:text-charcoal-900'
+                    : 'text-charcoal-600 dark:text-slate-400'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                <span>{label}</span>
+              </button>
+            ))}
+          </div>
+          <InfoTip
+            title="生活帳本怎麼看？"
+            text="這裡只記錄你主動記下的收支（薪水、打工、大筆開銷）。點「支出分擔」可看兩人各自幫家裡出了多少，點「收支日曆」用月曆回顧每天花費。"
+          />
         </div>
 
-        <button
-          onClick={() => setSettlementModalOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-charcoal-900 px-3.5 py-2 text-xs font-extrabold text-white hover:bg-charcoal-800 dark:bg-white dark:text-charcoal-900"
-        >
-          <Scale className="h-3.5 w-3.5" />
-          月底結算
-          {settlement.transferAmount > 0 && (
-            <span className="rounded-md bg-white/15 px-1.5 py-0.5 text-[10px] dark:bg-charcoal-900/15">
-              <MoneyText amountTWD={settlement.transferAmount} />
-            </span>
-          )}
-        </button>
+        {!state.household.isSoloMode && (
+          <button
+            onClick={() => setSettlementModalOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-mist-200 bg-mist-50 px-3.5 py-2 text-xs font-extrabold text-charcoal-900 hover:bg-white dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
+          >
+            <Scale className="h-3.5 w-3.5" />
+            月底結算
+            {settlement.transferAmount > 0 && (
+              <span className="rounded-md bg-sage-100 px-1.5 py-0.5 text-[10px] text-sage-600 dark:bg-emerald-500/20 dark:text-emerald-300">
+                <MoneyText amountTWD={settlement.transferAmount} />
+              </span>
+            )}
+          </button>
+        )}
       </div>
 
       {/* TAB 2: OSIDORI "支出分擔" VISUALIZATION (分担の可視化) */}

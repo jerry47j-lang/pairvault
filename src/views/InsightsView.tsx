@@ -9,6 +9,7 @@ import {
   getGoalEtaLabel,
 } from '../utils/financeEngine';
 import { EChartBox } from '../components/EChartBox';
+import { InfoTip } from '../components/InfoTip';
 import { MoneyText } from '../components/MoneyText';
 import { AiCfoView } from './AiCfoView';
 
@@ -184,6 +185,10 @@ export const InsightsView: React.FC = () => {
               <div className="flex items-center justify-between">
                 <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-charcoal-900 dark:text-white">
                   <Target className="h-4 w-4 text-sage-600" /> 夢想存錢罐
+                  <InfoTip
+                    title="夢想存錢罐"
+                    text="點右上角「+ 新增夢想」可以建立新目標；點卡片上的「存錢進去」可以輸入任意金額（例如 800 元），存滿 100% 就能慶祝達標！"
+                  />
                 </h3>
                 <button
                   onClick={() => setShowNewGoal((v) => !v)}

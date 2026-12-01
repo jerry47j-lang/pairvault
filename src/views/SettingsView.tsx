@@ -145,6 +145,26 @@ export const SettingsView: React.FC = () => {
             />
           </div>
         </div>
+
+        {/* Solo vs Couple Mode Toggle */}
+        <div className="mt-4 flex items-center justify-between rounded-2xl border border-mist-200 bg-mist-50 px-4 py-3 dark:border-charcoal-700 dark:bg-charcoal-800">
+          <div>
+            <div className="text-xs font-extrabold text-charcoal-900 dark:text-white">
+              目前使用模式：{state.household.isSoloMode ? '一個人使用' : '伴侶 / 家人共用'}
+            </div>
+            <div className="text-[11px] text-charcoal-500">
+              {state.household.isSoloMode
+                ? '已自動隱藏伴侶切換與分帳結算，畫面更單純'
+                : '開啟共同空間、支出分擔與月底結算功能'}
+            </div>
+          </div>
+          <button
+            onClick={() => updateHousehold({ isSoloMode: !state.household.isSoloMode })}
+            className="shrink-0 rounded-xl border border-mist-300 bg-white px-3 py-1.5 text-xs font-extrabold text-charcoal-900 hover:bg-mist-100 dark:border-charcoal-600 dark:bg-charcoal-900 dark:text-white"
+          >
+            切換為{state.household.isSoloMode ? '共用模式' : '個人模式'}
+          </button>
+        </div>
       </div>
 
       {/* 2. ACHIEVED DREAMS MEMORY WALL ("實現過的夢想回憶牆") */}
