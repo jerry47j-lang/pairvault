@@ -34,7 +34,7 @@ export const ShareArkModal: React.FC = () => {
         <div className="flex items-center justify-between border-b border-mist-200 px-6 py-4 dark:border-charcoal-800">
           <div className="flex items-center gap-2 text-sm font-bold text-charcoal-900 dark:text-white">
             <Share2 className="h-4 w-4 text-charcoal-600 dark:text-slate-300" />
-            分享質感理財 · 下載方舟
+            分享邀請給朋友與家人
           </div>
           <button
             onClick={() => setShareModalOpen(false)}
@@ -47,11 +47,11 @@ export const ShareArkModal: React.FC = () => {
         <div className="space-y-4 p-6">
           <div className="charcoal-card rounded-2xl p-5">
             <div className="text-[11px] font-bold tracking-widest text-mist-300">
-              質感理財 · 推薦分享
+              質感理財 · 好友分享
             </div>
-            <h4 className="mt-1 text-lg font-extrabold text-white">一起下載方舟</h4>
+            <h4 className="mt-1 text-lg font-extrabold text-white">把質感理財與方舟分享給朋友</h4>
             <p className="mt-1 text-xs text-slate-300">
-              把簡單、舒適又有質感的理財方式分享給在意的人。
+              複製下方推薦連結傳給伴侶或好友，一起下載方舟、輕鬆理財。
             </p>
 
             <div className="mt-4 flex items-center justify-between rounded-xl bg-white/10 px-3 py-2">

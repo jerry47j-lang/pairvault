@@ -3,6 +3,7 @@ import { ArrowRight, CheckCircle2, RotateCcw, Scale, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { calculateSettlement } from '../utils/financeEngine';
 import { MoneyText } from './MoneyText';
+import { UserAvatar } from './UserAvatar';
 
 export const SettlementModal: React.FC = () => {
   const {
@@ -55,12 +56,14 @@ export const SettlementModal: React.FC = () => {
                   共 {summary.unsettledTxs.length} 筆待結算
                 </div>
                 <div className="mt-3 flex items-center justify-center gap-3 text-xs font-bold text-charcoal-900 dark:text-white">
-                  <span className="rounded-full bg-white px-3 py-1 shadow-sm dark:bg-charcoal-900">
-                    {partners[summary.fromUser].avatar} {partners[summary.fromUser].name}
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 shadow-sm dark:bg-charcoal-900">
+                    <UserAvatar id={summary.fromUser} name={partners[summary.fromUser].name} size="xs" />
+                    {partners[summary.fromUser].name}
                   </span>
                   <ArrowRight className="h-4 w-4 text-charcoal-500" />
-                  <span className="rounded-full bg-white px-3 py-1 shadow-sm dark:bg-charcoal-900">
-                    {partners[summary.toUser].avatar} {partners[summary.toUser].name}
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 shadow-sm dark:bg-charcoal-900">
+                    <UserAvatar id={summary.toUser} name={partners[summary.toUser].name} size="xs" />
+                    {partners[summary.toUser].name}
                   </span>
                 </div>
                 <div className="mt-3 text-3xl font-extrabold text-charcoal-900 dark:text-white">

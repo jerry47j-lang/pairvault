@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { ArrowRight, ExternalLink, Home, Scale, User } from 'lucide-react';
+import { ArrowRight, Home, Scale, User } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { CurrencyCode } from '../types/finance';
-import { SHARE_ARK_URL } from '../data/demoData';
 
 type LifeStyleMode = 'solo' | 'pool' | 'split';
 
@@ -112,14 +111,7 @@ export const OnboardingModal: React.FC = () => {
 
               <div className="mt-5 flex items-center justify-between border-t border-mist-200 pt-3.5 text-[11px] text-charcoal-500 dark:border-charcoal-800 dark:text-slate-400">
                 <span>免綁銀行 · 資料留在自己裝置</span>
-                <a
-                  href={SHARE_ARK_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-bold text-charcoal-800 hover:underline dark:text-white"
-                >
-                  下載方舟 <ExternalLink className="h-3 w-3" />
-                </a>
+                <span>質感理財 · 開源免費</span>
               </div>
             </div>
           </>

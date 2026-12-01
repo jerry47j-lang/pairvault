@@ -1,12 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
-  CalendarClock,
   CheckCircle2,
-  Circle,
   Compass,
-  ExternalLink,
-  HelpCircle,
   Plus,
   Scale,
   Sparkles,
@@ -14,7 +10,6 @@ import {
 import { useApp } from '../context/AppContext';
 import {
   buildSankeyData,
-  calculateDividendCalendar,
   calculateFlexBudget,
   calculateNetWorthMetrics,
   calculateSettlement,
@@ -24,25 +19,23 @@ import {
   toTWD,
 } from '../utils/financeEngine';
 import { MoneyText } from '../components/MoneyText';
-import { SHARE_ARK_URL } from '../data/demoData';
+import { ServiceBadge } from '../components/ServiceBadge';
+import { UserAvatar } from '../components/UserAvatar';
 
 export const HomeView: React.FC = () => {
   const {
     state,
     setActiveTab,
-    setActiveView,
     openQuickAdd,
     setSettlementModalOpen,
-    setShareModalOpen,
-    setTourOpen,
     contributeGoal,
   } = useApp();
 
-  const [idealMonthlyExpense, setIdealMonthlyExpense] = useState(55000);
-  const [checkedSteps, setCheckedSteps] = useState<number[]>([]);
-  const [hideGuideCard, setHideGuideCard] = useState(false);
+  const [idealMonthlyExpense, setIdealMonthlyExpense] = useState(50000);
 
   const { activeView, activeUserId, partners } = state;
+  const isPersonal = activeView === 'personal';
+
   const flex = calculateFlexBudget(state);
   const settlement = calculateSettlement(state.transactions);
   const nw = calculateNetWorthMetrics(
@@ -50,236 +43,220 @@ export const HomeView: React.FC = () => {
     state.holdings,
     activeView,
     activeUserId,
-    true
+    false
   );
-  const sankey = buildSankeyData(state);
-  const divs = calculateDividendCalendar(filterBySpace(state.holdings, activeView, activeUserId));
+  const flow = buildSankeyData(state);
   const visibleGoals = filterBySpace(state.goals, activeView, activeUserId);
   const upcomingRecurring = getUpcomingRecurring(
     filterBySpace(state.recurring, activeView, activeUserId),
-    3
+    4
   );
 
+  // Plain-language Freedom Countdown (shown cleanly in Personal view, no confusing jargon!)
   const freedomStats = useMemo(() => {
     const fireTarget = idealMonthlyExpense * 12 * 25;
     const progressPct = Math.min(100, Math.round((nw.netWorth / Math.max(1, fireTarget)) * 100));
-    const monthlySave = Math.max(18000, sankey.savings);
+    const monthlySave = Math.max(18000, flow.savings);
     let cur = Math.max(0, nw.netWorth);
     let months = 0;
     while (cur < fireTarget && months < 480) {
-      cur = cur * (1 + 0.065 / 12) + monthlySave;
+      cur = cur * (1 + 0.06 / 12) + monthlySave;
       months++;
     }
-    const years = Math.floor(months / 12);
-    const remMonths = months % 12;
-    const targetYear = 2026 + Math.ceil((12 + months) / 12) - 1;
-    const passiveCoveragePct = Math.min(
-      100,
-      Math.round((divs.monthlyAverage / Math.max(1, idealMonthlyExpense)) * 100)
-    );
-    return { fireTarget, progressPct, years, remMonths, targetYear, passiveCoveragePct };
-  }, [idealMonthlyExpense, nw.netWorth, sankey.savings, divs.monthlyAverage]);
-
-  const markStep = (n: number) =>
-    setCheckedSteps((prev) => (prev.includes(n) ? prev : [...prev, n]));
-
-  const isPersonal = activeView === 'personal';
+    return {
+      fireTarget,
+      progressPct,
+      years: Math.floor(months / 12),
+      remMonths: months % 12,
+      targetYear: 2026 + Math.ceil((12 + months) / 12) - 1,
+    };
+  }, [idealMonthlyExpense, nw.netWorth, flow.savings]);
 
   return (
-    <div className="space-y-5 animate-fade-in">
-      {/* Cozy Magazine-Style Home Welcome Strip with Illustration */}
-      <div className="home-card relative overflow-hidden rounded-[28px]">
-        <div className="grid grid-cols-1 items-center sm:grid-cols-12">
-          <div className="p-6 sm:col-span-7 sm:p-7">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-mist-100 px-3 py-1 text-[11px] font-bold text-charcoal-700 dark:bg-charcoal-800 dark:text-slate-300">
-              {isPersonal
-                ? `👤 ${partners[activeUserId].name} 的私密口袋 · 僅自己可見`
-                : `🏠 ${state.household.name} · 共同生活空間`}
+    <div className="space-y-7 animate-fade-in">
+      {/* 1. UNIFIED HERO STORY CARD — One calm editorial focal point instead of fragmented blocks */}
+      <section className="home-card overflow-hidden rounded-[30px]">
+        <div className="grid grid-cols-1 lg:grid-cols-12">
+          <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-7">
+            <div>
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-mist-100 px-3 py-1 text-[11px] font-bold text-charcoal-700 dark:bg-charcoal-800 dark:text-slate-200">
+                  {isPersonal
+                    ? `${partners[activeUserId].name}的個人空間 · 僅自己可見`
+                    : `${state.household.name} · 共同生活空間`}
+                </span>
+                <span className="text-xs font-semibold text-charcoal-500 tabular-nums">
+                  2026 年 12 月
+                </span>
+              </div>
+
+              <div className="mt-6">
+                <div className="text-xs font-semibold text-charcoal-500 dark:text-slate-400">
+                  這個月還可以安心花
+                </div>
+                <div className="mt-1 flex flex-wrap items-baseline gap-3">
+                  <div className="text-4xl font-extrabold tracking-tight text-charcoal-900 dark:text-white sm:text-5xl">
+                    <MoneyText amountTWD={flex.remaining} />
+                  </div>
+                  <span className="text-xs font-medium text-charcoal-500">
+                    / 每月預算 <MoneyText amountTWD={flex.budget} />
+                  </span>
+                </div>
+              </div>
+
+              {/* Gentle Progress Bar */}
+              <div className="mt-5">
+                <div className="h-2 w-full overflow-hidden rounded-full bg-mist-200 dark:bg-charcoal-800">
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${
+                      flex.pct > 92 ? 'bg-clay-500' : 'bg-charcoal-900 dark:bg-mist-100'
+                    }`}
+                    style={{ width: `${Math.min(100, flex.pct)}%` }}
+                  />
+                </div>
+                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-charcoal-600 dark:text-slate-300">
+                  <span>
+                    照這個步調，本月預計可以存下{' '}
+                    <strong className="font-bold text-sage-600 dark:text-emerald-400">
+                      <MoneyText amountTWD={flow.savings} />
+                    </strong>
+                  </span>
+                  <span className="font-bold text-charcoal-500 tabular-nums">已花 {flex.pct}%</span>
+                </div>
+              </div>
             </div>
-            <h2 className="mt-3 text-xl font-extrabold tracking-tight text-charcoal-900 dark:text-white sm:text-2xl">
-              {isPersonal ? '照自己的步調，安靜累積底氣' : '把日常過得剛剛好，夢想自然靠近'}
-            </h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-charcoal-500 dark:text-slate-400">
-              {isPersonal
-                ? '這裡的消費、投資與私房錢完全保密，別人不會看到。'
-                : '共同生活費、旅遊目標與待結算都清楚透明，談錢不再尷尬。'}
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2">
+
+            {/* Primary Daily Actions */}
+            <div className="mt-7 flex flex-wrap items-center gap-2.5 border-t border-mist-200/80 pt-5 dark:border-charcoal-800">
               <button
                 onClick={() => openQuickAdd('manual')}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-charcoal-900 px-4 py-2 text-xs font-extrabold text-white transition hover:bg-charcoal-800 dark:bg-white dark:text-charcoal-900"
+                className="inline-flex items-center gap-1.5 rounded-2xl bg-charcoal-900 px-5 py-2.5 text-xs font-extrabold text-white transition hover:bg-charcoal-800 active:scale-95 dark:bg-white dark:text-charcoal-900"
               >
-                <Plus className="h-3.5 w-3.5" /> 記下一筆
+                <Plus className="h-4 w-4" /> 記下一筆
               </button>
               <button
-                onClick={() => setTourOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-mist-200 bg-mist-50 px-3.5 py-2 text-xs font-bold text-charcoal-700 hover:bg-mist-100 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-slate-200"
+                onClick={() => openQuickAdd('voice')}
+                className="inline-flex items-center gap-1.5 rounded-2xl border border-mist-200 bg-mist-50 px-4 py-2.5 text-xs font-bold text-charcoal-800 transition hover:bg-mist-100 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-slate-200"
               >
-                <HelpCircle className="h-3.5 w-3.5" /> 3 步新手導覽
+                <Sparkles className="h-3.5 w-3.5 text-sage-600 dark:text-emerald-400" /> 用說的 / 拍收據記帳
+              </button>
+              <button
+                onClick={() => setActiveTab('wealth')}
+                className="ml-auto hidden items-center gap-1 text-xs font-bold text-charcoal-600 hover:text-charcoal-900 dark:text-slate-300 dark:hover:text-white sm:inline-flex"
+              >
+                總資產 <MoneyText amountTWD={nw.netWorth} compact />
+                <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
-          <div className="hidden h-full min-h-[180px] sm:col-span-5 sm:block">
+
+          {/* Seamless Cozy Editorial Illustration Panel */}
+          <div className="relative hidden min-h-[260px] bg-mist-100 lg:col-span-5 lg:block">
             <img
               src={isPersonal ? './guide-spaces.jpg' : './home-hero.jpg'}
-              alt="質感理財居家插畫"
+              alt="質感理財生活空間"
               className="h-full w-full object-cover"
             />
+            <div className="absolute inset-0 bg-gradient-to-r from-white/25 via-transparent to-transparent dark:from-charcoal-900/40" />
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* First-Time Friendly 3-Step Interactive Checklist (Zero Confusion!) */}
-      {!hideGuideCard && (
-        <div className="home-card rounded-[26px] p-5">
-          <div className="flex items-center justify-between">
-            <div className="text-xs font-extrabold text-charcoal-800 dark:text-white">
-              🌿 新手快速上手（點一下跟著試試看 · {checkedSteps.length}/3）
-            </div>
-            <button
-              onClick={() => setHideGuideCard(true)}
-              className="text-[11px] font-semibold text-charcoal-500 hover:text-charcoal-900 dark:text-slate-400"
-            >
-              收起
-            </button>
-          </div>
-          <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-            {[
-              {
-                id: 1,
-                title: '1. 切換「自己 / 家」',
-                sub: '體驗私密與共享兩個口袋',
-                action: () => {
-                  markStep(1);
-                  setActiveView(isPersonal ? 'shared' : 'personal');
-                },
-              },
-              {
-                id: 2,
-                title: '2. 試記一筆帳',
-                sub: '3 秒輸入或說一句話記帳',
-                action: () => {
-                  markStep(2);
-                  openQuickAdd('manual');
-                },
-              },
-              {
-                id: 3,
-                title: '3. 看本月金錢流向',
-                sub: '一眼看懂錢都流去哪裡',
-                action: () => {
-                  markStep(3);
-                  setActiveTab('insights');
-                },
-              },
-            ].map((s) => {
-              const done = checkedSteps.includes(s.id);
-              return (
-                <button
-                  key={s.id}
-                  onClick={s.action}
-                  className={`flex items-start gap-2.5 rounded-2xl border p-3 text-left transition ${
-                    done
-                      ? 'border-sage-500/30 bg-sage-100/60 dark:border-emerald-500/30 dark:bg-emerald-500/10'
-                      : 'border-mist-200 bg-mist-50/70 hover:border-charcoal-500 dark:border-charcoal-700 dark:bg-charcoal-800/60'
-                  }`}
-                >
-                  {done ? (
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-sage-600 dark:text-emerald-400" />
-                  ) : (
-                    <Circle className="mt-0.5 h-4 w-4 shrink-0 text-charcoal-500" />
-                  )}
-                  <div>
-                    <div className="text-xs font-bold text-charcoal-900 dark:text-white">{s.title}</div>
-                    <div className="mt-0.5 text-[11px] text-charcoal-500 dark:text-slate-400">
-                      {s.sub}
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Row 2: Deep Charcoal "Safe-to-Spend" Card + Freedom Countdown */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="charcoal-card flex flex-col justify-between rounded-[28px] p-6 lg:col-span-7">
-          <div>
-            <div className="flex items-center justify-between text-xs text-mist-300">
-              <span className="font-semibold">本月還能安心花</span>
-              <span className="tabular-nums">2026 / 12</span>
-            </div>
-
-            <div className="mt-2 flex flex-wrap items-baseline gap-3">
-              <div className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
-                <MoneyText amountTWD={flex.remaining} />
+      {/* 2. CONTEXTUAL FOCUS SECTION — Only ONE clear focus card depending on the pocket! */}
+      {!isPersonal ? (
+        /* SHARED HOME: Crystal-clear explanation of who paid first & how month-end settlement works */
+        <section className="home-card rounded-[28px] p-6">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+              <div className="flex items-center gap-2 text-xs font-bold text-charcoal-500">
+                <Scale className="h-4 w-4 text-charcoal-700 dark:text-slate-300" />
+                本月共同代墊與月底結算
               </div>
-              <span className="text-xs text-slate-400">
-                / 預算 <MoneyText amountTWD={flex.budget} />
-              </span>
+              <p className="mt-1 text-xs text-charcoal-500 dark:text-slate-400">
+                平常誰方便就先刷卡，月底再一次轉帳扯平，不用每餐算零錢。
+              </p>
             </div>
 
-            <div className="mt-5">
-              <div className="h-2 w-full overflow-hidden rounded-full bg-white/15">
-                <div
-                  className={`h-full rounded-full transition-all duration-500 ${
-                    flex.pct > 92 ? 'bg-clay-500' : 'bg-mist-100'
-                  }`}
-                  style={{ width: `${Math.min(100, flex.pct)}%` }}
-                />
+            <div className="flex shrink-0 gap-2">
+              <button
+                onClick={() => setActiveTab('ledger')}
+                className="rounded-xl border border-mist-200 bg-mist-50 px-3.5 py-2 text-xs font-bold text-charcoal-700 hover:bg-mist-100 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-slate-200"
+              >
+                看這 {settlement.unsettledTxs.length} 筆明細
+              </button>
+              <button
+                onClick={() => setSettlementModalOpen(true)}
+                className="rounded-xl bg-charcoal-900 px-4 py-2 text-xs font-extrabold text-white hover:bg-charcoal-800 dark:bg-white dark:text-charcoal-900"
+              >
+                月底結算 →
+              </button>
+            </div>
+          </div>
+
+          {settlement.unsettledTxs.length === 0 ? (
+            <div className="mt-4 flex items-center gap-2 rounded-2xl bg-sage-100/70 px-4 py-3 text-xs font-bold text-sage-600 dark:bg-emerald-500/15 dark:text-emerald-300">
+              <CheckCircle2 className="h-4 w-4" /> 這個月的共同代墊都已經結清扯平囉！
+            </div>
+          ) : (
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="rounded-2xl bg-mist-50 px-4 py-3 dark:bg-charcoal-800/70">
+                <div className="flex items-center gap-2 text-xs text-charcoal-500 dark:text-slate-400">
+                  <UserAvatar id="me" name={partners.me.name} size="xs" />
+                  <span>{partners.me.name}本月先代墊</span>
+                </div>
+                <div className="mt-1 text-lg font-extrabold text-charcoal-900 dark:text-white">
+                  <MoneyText amountTWD={settlement.mePaidTotal} />
+                </div>
               </div>
-              <div className="mt-2 flex items-center justify-between text-xs text-slate-300">
-                <span>本月儲蓄率 {sankey.savingsRate}% · 節奏舒適</span>
-                <span className="font-bold tabular-nums">已用 {flex.pct}%</span>
+
+              <div className="rounded-2xl bg-mist-50 px-4 py-3 dark:bg-charcoal-800/70">
+                <div className="flex items-center gap-2 text-xs text-charcoal-500 dark:text-slate-400">
+                  <UserAvatar id="partner" name={partners.partner.name} size="xs" />
+                  <span>{partners.partner.name}本月先代墊</span>
+                </div>
+                <div className="mt-1 text-lg font-extrabold text-charcoal-900 dark:text-white">
+                  <MoneyText amountTWD={settlement.partnerPaidTotal} />
+                </div>
+              </div>
+
+              <div className="charcoal-card rounded-2xl px-4 py-3">
+                <div className="flex items-center gap-1.5 text-xs text-mist-300">
+                  <UserAvatar id={settlement.fromUser} name={partners[settlement.fromUser].name} size="xs" />
+                  <span>{partners[settlement.fromUser].name}</span>
+                  <span>月底轉給</span>
+                  <span>{partners[settlement.toUser].name}</span>
+                </div>
+                <div className="mt-1 text-lg font-extrabold text-white">
+                  <MoneyText amountTWD={settlement.transferAmount} />
+                </div>
               </div>
             </div>
-          </div>
-
-          <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4 text-xs">
-            <span className="text-slate-300">
-              目前總淨值 <strong className="text-white"><MoneyText amountTWD={nw.netWorth} /></strong>
-            </span>
-            <button
-              onClick={() => setActiveTab('wealth')}
-              className="inline-flex items-center gap-1 font-bold text-mist-100 hover:underline"
-            >
-              看資產與配息 <ArrowRight className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
-
-        {/* Cozy Freedom Countdown */}
-        <div className="home-card flex flex-col justify-between rounded-[28px] p-6 lg:col-span-5">
-          <div>
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-charcoal-700 dark:text-slate-200">
+          )}
+        </section>
+      ) : (
+        /* PERSONAL POCKET: Calm, Jargon-Free Freedom Countdown */
+        <section className="home-card rounded-[28px] p-6">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+              <div className="flex items-center gap-2 text-xs font-bold text-charcoal-500">
                 <Compass className="h-4 w-4 text-sage-600 dark:text-emerald-400" />
-                財務自由倒數
-              </span>
-              <span className="rounded-full bg-sage-100 px-2.5 py-0.5 text-[11px] font-bold text-sage-600 tabular-nums dark:bg-emerald-500/15 dark:text-emerald-300">
-                配息覆蓋 {freedomStats.passiveCoveragePct}%
-              </span>
+                個人財務自由倒數
+              </div>
+              <div className="mt-2 flex items-baseline gap-2">
+                <span className="text-3xl font-extrabold text-charcoal-900 tabular-nums dark:text-white">
+                  {freedomStats.years} 年 {freedomStats.remMonths} 個月
+                </span>
+                <span className="text-xs font-semibold text-charcoal-500">
+                  · 預計 {freedomStats.targetYear} 年達成
+                </span>
+              </div>
             </div>
 
-            <div className="mt-4 flex items-baseline gap-1.5">
-              <span className="text-4xl font-extrabold text-charcoal-900 tabular-nums dark:text-white">
-                {freedomStats.years}
-              </span>
-              <span className="text-sm font-bold text-charcoal-500">年</span>
-              <span className="text-4xl font-extrabold text-charcoal-900 tabular-nums dark:text-white">
-                {freedomStats.remMonths}
-              </span>
-              <span className="text-sm font-bold text-charcoal-500">
-                個月 · {freedomStats.targetYear}
-              </span>
-            </div>
-
-            <div className="mt-4">
-              <div className="flex items-center justify-between text-[11px] font-semibold text-charcoal-500 dark:text-slate-400">
-                <span>滑動調整理想月生活費</span>
+            <div className="w-full sm:w-64">
+              <div className="flex items-center justify-between text-xs font-semibold text-charcoal-600 dark:text-slate-300">
+                <span>未來理想月生活費</span>
                 <span className="font-bold text-charcoal-900 dark:text-white">
-                  <MoneyText amountTWD={idealMonthlyExpense} /> / 月
+                  <MoneyText amountTWD={idealMonthlyExpense} />
                 </span>
               </div>
               <input
@@ -291,206 +268,154 @@ export const HomeView: React.FC = () => {
                 onChange={(e) => setIdealMonthlyExpense(Number(e.target.value))}
                 className="mt-2 w-full cursor-pointer accent-charcoal-900 dark:accent-white"
               />
+              <div className="mt-1 flex justify-between text-[11px] text-charcoal-500">
+                <span>累積進度 {freedomStats.progressPct}%</span>
+                <span>目標 <MoneyText amountTWD={freedomStats.fireTarget} compact /></span>
+              </div>
             </div>
           </div>
-
-          <div className="mt-4 flex items-center justify-between border-t border-mist-200 pt-3 text-xs dark:border-charcoal-700">
-            <span className="text-charcoal-500 dark:text-slate-400">
-              自由目標 <MoneyText amountTWD={freedomStats.fireTarget} compact className="font-bold text-charcoal-900 dark:text-white" />
-            </span>
-            <span className="font-extrabold text-sage-600 tabular-nums dark:text-emerald-400">
-              已達成 {freedomStats.progressPct}%
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Compact Partner Settlement Bar (Shared Home view only) */}
-      {!isPersonal && (
-        <div className="home-card flex flex-col items-start justify-between gap-3 rounded-[26px] px-5 py-4 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-mist-100 text-charcoal-800 dark:bg-charcoal-800 dark:text-slate-200">
-              <Scale className="h-5 w-5" />
-            </div>
-            {settlement.unsettledTxs.length === 0 ? (
-              <div className="flex items-center gap-2 text-sm font-bold text-sage-600 dark:text-emerald-400">
-                <CheckCircle2 className="h-4 w-4" /> 本月共同帳已結清
-              </div>
-            ) : (
-              <div>
-                <div className="text-xs font-semibold text-charcoal-500 dark:text-slate-400">
-                  {partners[settlement.fromUser].avatar} {partners[settlement.fromUser].name} 應轉給{' '}
-                  {partners[settlement.toUser].avatar} {partners[settlement.toUser].name}（
-                  {settlement.unsettledTxs.length} 筆待結算）
-                </div>
-                <div className="text-xl font-extrabold text-charcoal-900 dark:text-white">
-                  <MoneyText amountTWD={settlement.transferAmount} />
-                </div>
-              </div>
-            )}
-          </div>
-          <div className="flex w-full gap-2 sm:w-auto">
-            <button
-              onClick={() => setActiveTab('ledger')}
-              className="flex-1 rounded-xl border border-mist-200 bg-mist-50 px-3.5 py-2 text-xs font-bold text-charcoal-700 hover:bg-mist-100 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-slate-200 sm:flex-none"
-            >
-              看明細
-            </button>
-            <button
-              onClick={() => setSettlementModalOpen(true)}
-              className="flex-1 rounded-xl bg-charcoal-900 px-4 py-2 text-xs font-extrabold text-white hover:bg-charcoal-800 dark:bg-white dark:text-charcoal-900 sm:flex-none"
-            >
-              一鍵結算 →
-            </button>
-          </div>
-        </div>
+        </section>
       )}
 
-      {/* Row 3: Illustrated Dream Goals + Upcoming Bills */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="home-card overflow-hidden rounded-[28px] lg:col-span-7">
-          <div className="relative h-28 w-full overflow-hidden bg-mist-100">
-            <img src="./dreams-hero.jpg" alt="夢想存錢罐" className="h-full w-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-charcoal-950/65 via-charcoal-950/15 to-transparent" />
-            <div className="absolute bottom-3 left-5 right-5 flex items-center justify-between text-white">
-              <h3 className="text-sm font-extrabold">🎯 夢想存錢罐</h3>
-              <button
-                onClick={() => setActiveTab('insights')}
-                className="text-xs font-semibold text-mist-100 hover:underline"
-              >
-                管理全部 →
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2">
-            {visibleGoals.slice(0, 2).map((goal) => {
-              const pct = Math.min(100, Math.round((goal.currentAmount / goal.targetAmount) * 100));
-              const mePct =
-                goal.currentAmount > 0
-                  ? Math.round((goal.meContributed / goal.currentAmount) * 100)
-                  : 50;
-              return (
-                <div
-                  key={goal.id}
-                  className="flex flex-col justify-between rounded-2xl border border-mist-200 bg-mist-50/70 p-4 dark:border-charcoal-700 dark:bg-charcoal-800/60"
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm font-bold text-charcoal-900 dark:text-white">
-                        {goal.emoji} {goal.name}
-                      </span>
-                      <span className="text-xs font-extrabold text-charcoal-700 tabular-nums dark:text-slate-200">
-                        {pct}%
-                      </span>
-                    </div>
-                    <div className="mt-1.5 text-lg font-extrabold text-charcoal-900 dark:text-white">
-                      <MoneyText amountTWD={goal.currentAmount} />
-                      <span className="ml-1 text-[11px] font-medium text-charcoal-500">
-                        / <MoneyText amountTWD={goal.targetAmount} compact />
-                      </span>
-                    </div>
-
-                    <div className="mt-2.5 flex h-2 overflow-hidden rounded-full bg-mist-200 dark:bg-charcoal-700">
-                      <div className="bg-charcoal-900 dark:bg-white" style={{ width: `${(pct * mePct) / 100}%` }} />
-                      <div className="bg-sage-500" style={{ width: `${(pct * (100 - mePct)) / 100}%` }} />
-                    </div>
-
-                    <div className="mt-2 flex items-center justify-between text-[11px] text-charcoal-500 dark:text-slate-400">
-                      <span>{getGoalEtaLabel(goal)}</span>
-                      {goal.scope === 'shared' && (
-                        <span>
-                          {partners.me.name} {mePct}% · {partners.partner.name} {100 - mePct}%
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  <button
-                    onClick={() => contributeGoal(goal.id, 3000)}
-                    className="mt-3 w-full rounded-xl border border-mist-200 bg-white py-1.5 text-xs font-bold text-charcoal-800 transition hover:bg-charcoal-900 hover:text-white dark:border-charcoal-600 dark:bg-charcoal-900 dark:text-slate-200 dark:hover:bg-white dark:hover:text-charcoal-900"
-                  >
-                    + 存入 $3,000
-                  </button>
-                </div>
-              );
-            })}
-          </div>
+      {/* 3. IMMERSIVE ILLUSTRATED DREAM GOALS — Each goal has its own full-bleed Japanese editorial cover! */}
+      <section>
+        <div className="mb-3.5 flex items-center justify-between px-1">
+          <h3 className="text-sm font-extrabold text-charcoal-900 dark:text-white">
+            {isPersonal ? '我的儲蓄目標' : '正在一起存的夢想'}
+          </h3>
+          <button
+            onClick={() => setActiveTab('insights')}
+            className="text-xs font-semibold text-charcoal-500 hover:text-charcoal-900 dark:text-slate-400"
+          >
+            管理全部 →
+          </button>
         </div>
 
-        <div className="home-card rounded-[28px] p-5 lg:col-span-5">
-          <div className="flex items-center justify-between">
-            <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-charcoal-900 dark:text-white">
-              <CalendarClock className="h-4 w-4 text-charcoal-600 dark:text-slate-300" />
-              近期固定扣款
-            </h3>
-            <button
-              onClick={() => openQuickAdd('voice')}
-              className="inline-flex items-center gap-1 text-xs font-bold text-sage-600 hover:underline dark:text-emerald-400"
-            >
-              <Sparkles className="h-3.5 w-3.5" /> AI 語音記帳
-            </button>
-          </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {visibleGoals.slice(0, 2).map((goal) => {
+            const pct = Math.min(100, Math.round((goal.currentAmount / goal.targetAmount) * 100));
+            const mePct =
+              goal.currentAmount > 0
+                ? Math.round((goal.meContributed / goal.currentAmount) * 100)
+                : 50;
+            const cover = goal.coverImage || './goal-kyoto.jpg';
 
-          <div className="mt-4 space-y-2.5">
-            {upcomingRecurring.map((item) => (
+            return (
               <div
-                key={item.id}
-                className="flex items-center justify-between rounded-2xl border border-mist-200/80 bg-mist-50/70 px-3.5 py-3 dark:border-charcoal-700 dark:bg-charcoal-800/60"
+                key={goal.id}
+                className="home-card group overflow-hidden rounded-[28px] transition duration-300 hover:shadow-home-float"
               >
-                <div className="flex items-center gap-3">
-                  <span className="text-lg">{item.emoji}</span>
-                  <div>
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-charcoal-900 dark:text-white">
-                      {item.name}
-                      {item.priceIncreased && (
-                        <span className="rounded bg-clay-100 px-1.5 py-0.5 text-[10px] font-bold text-clay-500">
-                          費率異動
-                        </span>
-                      )}
+                {/* Full-bleed immersive editorial cover */}
+                <div className="relative h-40 w-full overflow-hidden bg-mist-200">
+                  <img
+                    src={cover}
+                    alt={goal.name}
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-charcoal-950/75 via-charcoal-950/20 to-transparent" />
+                  <div className="absolute bottom-3.5 left-5 right-5 flex items-end justify-between text-white">
+                    <div>
+                      <div className="text-[11px] font-medium text-mist-200">
+                        {getGoalEtaLabel(goal)}
+                      </div>
+                      <h4 className="text-base font-extrabold tracking-tight">{goal.name}</h4>
                     </div>
-                    <div className="text-[11px] text-charcoal-500">每月 {item.billingDay} 號</div>
+                    <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-extrabold backdrop-blur-md tabular-nums">
+                      {pct}%
+                    </span>
                   </div>
                 </div>
-                <div className="text-sm font-extrabold text-charcoal-900 dark:text-white">
-                  <MoneyText amountTWD={toTWD(item.amount, item.currency)} />
+
+                {/* Clean progress & one-tap deposit */}
+                <div className="p-5">
+                  <div className="flex items-baseline justify-between">
+                    <div className="text-xl font-extrabold text-charcoal-900 dark:text-white">
+                      <MoneyText amountTWD={goal.currentAmount} />
+                    </div>
+                    <div className="text-xs font-medium text-charcoal-500">
+                      目標 <MoneyText amountTWD={goal.targetAmount} compact />
+                    </div>
+                  </div>
+
+                  <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-mist-200 dark:bg-charcoal-700">
+                    <div
+                      className="bg-charcoal-900 transition-all duration-500 dark:bg-white"
+                      style={{ width: `${(pct * mePct) / 100}%` }}
+                    />
+                    <div
+                      className="bg-sage-500 transition-all duration-500"
+                      style={{ width: `${(pct * (100 - mePct)) / 100}%` }}
+                    />
+                  </div>
+
+                  <div className="mt-3.5 flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-medium text-charcoal-500 dark:text-slate-400">
+                      {goal.scope === 'shared'
+                        ? `${partners.me.name} ${mePct}% · ${partners.partner.name} ${100 - mePct}%`
+                        : '個人專屬儲蓄目標'}
+                    </span>
+                    <button
+                      onClick={() => contributeGoal(goal.id, 3000)}
+                      className="rounded-xl border border-mist-200 bg-mist-50 px-3.5 py-1.5 text-xs font-bold text-charcoal-900 transition hover:bg-charcoal-900 hover:text-white dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white dark:hover:bg-white dark:hover:text-charcoal-900"
+                    >
+                      + 存入 $3,000
+                    </button>
+                  </div>
                 </div>
               </div>
-            ))}
-          </div>
+            );
+          })}
         </div>
-      </div>
+      </section>
 
-      {/* Warm Editorial Footer Strip: 質感理財 · 下載方舟 */}
-      <div className="home-card flex flex-wrap items-center justify-between gap-3 rounded-[26px] px-5 py-4">
-        <div className="flex items-center gap-3">
-          <img src="./icon.jpg" alt="PairVault" className="h-9 w-9 rounded-xl object-cover" />
+      {/* 4. UPCOMING FIXED BILLS WITH REAL BRAND LOGOS (Netflix, Spotify, iCloud+, Telecom, Rent) */}
+      <section className="home-card rounded-[28px] p-6">
+        <div className="flex items-center justify-between">
           <div>
-            <div className="text-sm font-extrabold text-charcoal-900 dark:text-white">
-              質感理財 · 讓自己與在意的人，都能安心過好生活
-            </div>
-            <div className="text-[11px] text-charcoal-500 dark:text-slate-400">
-              免綁銀行 · 開源自主 · 歡迎分享給朋友
-            </div>
+            <h3 className="text-sm font-extrabold text-charcoal-900 dark:text-white">
+              接下來要繳的固定帳單與訂閱
+            </h3>
+            <p className="mt-0.5 text-xs text-charcoal-500 dark:text-slate-400">
+              提前掌握每月自動扣款，不漏繳也不多花
+            </p>
           </div>
-        </div>
-        <div className="flex items-center gap-2">
           <button
-            onClick={() => setShareModalOpen(true)}
-            className="rounded-xl border border-mist-200 bg-mist-50 px-3.5 py-2 text-xs font-bold text-charcoal-700 hover:bg-mist-100 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-slate-200"
+            onClick={() => setActiveTab('ledger')}
+            className="text-xs font-semibold text-charcoal-500 hover:text-charcoal-900 dark:text-slate-400"
           >
-            分享邀請
+            查看全部 →
           </button>
-          <a
-            href={SHARE_ARK_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-charcoal-900 px-4 py-2 text-xs font-extrabold text-white hover:bg-charcoal-800 dark:bg-white dark:text-charcoal-900"
-          >
-            下載方舟 <ExternalLink className="h-3.5 w-3.5" />
-          </a>
         </div>
-      </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {upcomingRecurring.map((item) => (
+            <div
+              key={item.id}
+              className="flex items-center justify-between rounded-2xl border border-mist-200/80 bg-mist-50/60 px-4 py-3 dark:border-charcoal-700 dark:bg-charcoal-800/50"
+            >
+              <div className="flex items-center gap-3">
+                <ServiceBadge name={item.name} />
+                <div>
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-charcoal-900 dark:text-white">
+                    <span>{item.name}</span>
+                    {item.priceIncreased && (
+                      <span className="rounded-md bg-clay-100 px-1.5 py-0.5 text-[10px] font-bold text-clay-500">
+                        近期漲價
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-0.5 text-[11px] text-charcoal-500">
+                    每月 {item.billingDay} 號扣款
+                  </div>
+                </div>
+              </div>
+              <div className="text-sm font-extrabold text-charcoal-900 dark:text-white">
+                <MoneyText amountTWD={toTWD(item.amount, item.currency)} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 };

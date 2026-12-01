@@ -23,6 +23,8 @@ import { GuidedTourModal } from './components/GuidedTourModal';
 import { QuickAddModal } from './components/QuickAddModal';
 import { ShareArkModal } from './components/ShareArkModal';
 import { SettlementModal } from './components/SettlementModal';
+import { BrandMark } from './components/BrandMark';
+import { UserAvatar } from './components/UserAvatar';
 import { HomeView } from './views/HomeView';
 import { LedgerView } from './views/LedgerView';
 import { WealthView } from './views/WealthView';
@@ -71,17 +73,13 @@ const AppShell: React.FC = () => {
       {/* Desktop Calm Stone-Gray Sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-mist-200 bg-white/85 backdrop-blur-xl dark:border-charcoal-800 dark:bg-charcoal-900/90 lg:flex">
         <div className="flex items-center gap-3 px-5 py-5">
-          <img
-            src="./icon.jpg"
-            alt="PairVault"
-            className="h-10 w-10 rounded-xl object-cover ring-1 ring-mist-200 dark:ring-charcoal-700"
-          />
+          <BrandMark className="h-10 w-10" />
           <div>
             <div className="text-base font-extrabold tracking-tight text-charcoal-900 dark:text-white">
               質感理財
             </div>
             <div className="text-[10px] font-semibold tracking-wider text-charcoal-500">
-              PairVault · 自己與家
+              自己與家的生活空間
             </div>
           </div>
         </div>
@@ -132,13 +130,13 @@ const AppShell: React.FC = () => {
                 <button
                   key={pid}
                   onClick={() => setActiveUserId(pid)}
-                  className={`flex items-center justify-center gap-1 rounded-lg py-1.5 text-xs font-bold transition ${
+                  className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-bold transition ${
                     active
                       ? 'bg-white text-charcoal-900 shadow-sm dark:bg-charcoal-900 dark:text-white'
                       : 'text-charcoal-500 hover:text-charcoal-900 dark:text-slate-400'
                   }`}
                 >
-                  <span>{p.avatar}</span>
+                  <UserAvatar id={pid} name={p.name} size="xs" />
                   <span>{p.name}</span>
                 </button>
               );
@@ -149,7 +147,7 @@ const AppShell: React.FC = () => {
             onClick={() => setShareModalOpen(true)}
             className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-mist-200 bg-mist-50 py-2 text-xs font-bold text-charcoal-800 hover:bg-mist-100 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-slate-200"
           >
-            <Share2 className="h-3.5 w-3.5" /> 分享 · 下載方舟
+            <Share2 className="h-3.5 w-3.5" /> 分享給朋友 / 邀請
           </button>
         </div>
       </aside>
@@ -193,9 +191,9 @@ const AppShell: React.FC = () => {
 
               <button
                 onClick={() => setActiveUserId(state.activeUserId === 'me' ? 'partner' : 'me')}
-                className="inline-flex items-center gap-1 rounded-xl border border-mist-200 bg-white px-2.5 py-1.5 text-xs font-bold text-charcoal-700 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white lg:hidden"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-mist-200 bg-white px-2.5 py-1.5 text-xs font-bold text-charcoal-700 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white lg:hidden"
               >
-                <span>{state.partners[state.activeUserId].avatar}</span>
+                <UserAvatar id={state.activeUserId} name={state.partners[state.activeUserId].name} size="xs" />
                 <span>{state.partners[state.activeUserId].name}</span>
               </button>
 

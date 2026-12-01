@@ -16,7 +16,7 @@ import {
 import { createCleanStarterState, createDemoState } from '../data/demoData';
 import { calculateSettlement, toTWD } from '../utils/financeEngine';
 
-const STORAGE_KEY = 'pairvault_home_v3';
+const STORAGE_KEY = 'pairvault_calm_v4';
 
 export interface ToastMessage {
   id: string;

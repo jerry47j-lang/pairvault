@@ -329,9 +329,11 @@ export const WealthView: React.FC = () => {
           <div className="home-card rounded-[28px] p-5">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <div className="text-[11px] font-bold text-charcoal-500">免綁券商 · 被動收入</div>
+                <div className="text-[11px] font-bold text-charcoal-500">
+                  股票與 ETF 每月預計發放的現金股息
+                </div>
                 <h3 className="mt-0.5 text-base font-extrabold text-charcoal-900 dark:text-white">
-                  1–12 月配息日曆
+                  1–12 月股息配息日曆
                 </h3>
               </div>
               <div className="flex gap-5 text-right">

@@ -111,6 +111,7 @@ export interface Goal {
   targetDate: string; // YYYY-MM
   monthlyTarget: number;
   accentColor: string;
+  coverImage?: string;
 }
 
 export interface RecurringItem {
