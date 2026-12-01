@@ -15,30 +15,39 @@ export default {
         ],
       },
       colors: {
-        obsidian: {
-          950: '#060911',
-          900: '#0B101D',
-          850: '#101728',
-          800: '#161F33',
+        // Warm Architectural Light Gray & Deep Charcoal Palette (MUJI / Kinfolk Home Feel)
+        mist: {
+          50: '#FAF9F6',
+          100: '#F2F2EE',
+          200: '#E7E6E0',
+          300: '#D6D4CC',
         },
-        gold: {
-          200: '#FDE6A8',
-          300: '#F7D275',
-          400: '#EBB949',
-          500: '#D4A033',
-          600: '#B27E1B',
+        charcoal: {
+          950: '#181A1E',
+          900: '#22252A',
+          800: '#2E3238',
+          700: '#3E434B',
+          600: '#595F69',
+          500: '#767C87',
+        },
+        sage: {
+          100: '#E8EFEA',
+          500: '#5C7668',
+          600: '#496154',
+        },
+        clay: {
+          100: '#F3EAE6',
+          500: '#A86D5B',
         },
       },
       boxShadow: {
-        'ark-card': '0 20px 50px -20px rgba(0, 0, 0, 0.55), inset 0 1px 0 0 rgba(255, 255, 255, 0.06)',
-        'ark-gold': '0 12px 32px -8px rgba(235, 185, 73, 0.32)',
-        'ark-indigo': '0 12px 32px -8px rgba(99, 102, 241, 0.35)',
-        'ark-emerald': '0 12px 32px -8px rgba(16, 185, 129, 0.32)',
-        'soft': '0 8px 30px -12px rgba(15, 23, 42, 0.08)',
+        'home-card': '0 10px 30px -16px rgba(34, 37, 42, 0.10), 0 1px 2px rgba(34, 37, 42, 0.04)',
+        'home-float': '0 18px 42px -16px rgba(34, 37, 42, 0.22)',
+        'home-dark': '0 16px 36px -14px rgba(24, 26, 30, 0.45)',
       },
       animation: {
         'fade-in': 'fadeIn 220ms ease-out',
-        'slide-up': 'slideUp 240ms cubic-bezier(0.16, 1, 0.3, 1)',
+        'slide-up': 'slideUp 260ms cubic-bezier(0.16, 1, 0.3, 1)',
         'pop': 'pop 280ms cubic-bezier(0.34, 1.56, 0.64, 1)',
       },
       keyframes: {
@@ -51,7 +60,7 @@ export default {
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
         pop: {
-          '0%': { opacity: '0', transform: 'scale(0.94)' },
+          '0%': { opacity: '0', transform: 'scale(0.95)' },
           '100%': { opacity: '1', transform: 'scale(1)' },
         },
       },

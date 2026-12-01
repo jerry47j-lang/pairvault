@@ -14,7 +14,7 @@ export const RichText: React.FC<RichTextProps> = ({ text, className = '' }) => {
     return parts.map((part, idx) => {
       if (part.startsWith('**') && part.endsWith('**')) {
         return (
-          <strong key={idx} className="font-bold text-amber-200 dark:text-gold-300">
+          <strong key={idx} className="font-bold text-charcoal-900 dark:text-white">
             {part.slice(2, -2)}
           </strong>
         );

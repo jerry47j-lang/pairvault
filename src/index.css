@@ -4,91 +4,76 @@
 
 @layer base {
   :root {
-    --ark-bg: #f6f4ef;
-    --ark-aura: radial-gradient(60% 45% at 50% 0%, rgba(235, 185, 73, 0.16), transparent 70%);
+    --canvas-bg: #f2f2ee;
+    --canvas-tint: radial-gradient(75% 45% at 50% 0%, rgba(255, 255, 255, 0.85), transparent 70%);
   }
 
   .dark {
-    --ark-bg: #060911;
-    --ark-aura: radial-gradient(65% 42% at 50% -5%, rgba(235, 185, 73, 0.16), transparent 68%);
+    --canvas-bg: #181a1e;
+    --canvas-tint: radial-gradient(75% 45% at 50% 0%, rgba(56, 61, 70, 0.35), transparent 70%);
   }
 
   body {
     font-family: 'Plus Jakarta Sans', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: var(--ark-bg);
-    background-image: var(--ark-aura);
+    background-color: var(--canvas-bg);
+    background-image: var(--canvas-tint);
     background-attachment: fixed;
-    color: #0f172a;
-    transition: background-color 280ms ease, color 200ms ease;
+    color: #22252a;
+    transition: background-color 260ms ease, color 200ms ease;
     overscroll-behavior-y: none;
   }
 
   .dark body {
-    color: #f8fafc;
+    color: #f3f3ef;
   }
 }
 
-/* Spatial Aura Themes — Instantly feel which vault you are inside */
+/* Subtle warm-gray spatial shift: Personal = Cool Alabaster Mist, Shared Home = Warm Linen Stone */
 .theme-personal {
-  --ark-aura: radial-gradient(65% 42% at 50% -5%, rgba(99, 102, 241, 0.16), transparent 70%);
+  --canvas-bg: #eff1f3;
 }
 .dark .theme-personal {
-  --ark-bg: #060814;
-  --ark-aura: radial-gradient(70% 46% at 50% -6%, rgba(99, 102, 241, 0.22), transparent 70%);
+  --canvas-bg: #17191e;
 }
 
 .theme-shared {
-  --ark-aura: radial-gradient(65% 42% at 50% -5%, rgba(235, 185, 73, 0.18), transparent 70%);
+  --canvas-bg: #f3f1ec;
 }
 .dark .theme-shared {
-  --ark-bg: #070910;
-  --ark-aura: radial-gradient(70% 46% at 50% -6%, rgba(235, 185, 73, 0.19), transparent 70%);
+  --canvas-bg: #1b1a18;
 }
 
 .theme-combined {
-  --ark-aura: radial-gradient(65% 42% at 50% -5%, rgba(16, 185, 129, 0.15), transparent 70%);
+  --canvas-bg: #eff2f0;
 }
 .dark .theme-combined {
-  --ark-bg: #050c0c;
-  --ark-aura: radial-gradient(70% 46% at 50% -6%, rgba(16, 185, 129, 0.2), transparent 70%);
+  --canvas-bg: #161b19;
 }
 
-/* Signature Ark Luxury Glass Surface */
-.ark-glass {
-  background: rgba(255, 255, 255, 0.82);
-  border: 1px solid rgba(15, 23, 42, 0.07);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+/* Editorial Warm Paper Card */
+.home-card {
+  background: #ffffff;
+  border: 1px solid #e7e6e0;
+  box-shadow: 0 10px 30px -16px rgba(34, 37, 42, 0.09), 0 1px 2px rgba(34, 37, 42, 0.03);
 }
 
-.dark .ark-glass {
-  background: linear-gradient(180deg, rgba(20, 27, 45, 0.82) 0%, rgba(12, 17, 30, 0.88) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.075);
-  box-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.7), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+.dark .home-card {
+  background: #22252a;
+  border: 1px solid #30343b;
+  box-shadow: 0 14px 34px -18px rgba(0, 0, 0, 0.55);
 }
 
-/* Signature Black-Gold Metal Card */
-.ark-black-card {
-  background: linear-gradient(135deg, #131b2e 0%, #0b101d 52%, #191512 100%);
-  border: 1px solid rgba(235, 185, 73, 0.26);
-  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.75), inset 0 1px 0 0 rgba(247, 210, 117, 0.24);
+/* Deep Charcoal Architectural Signature Card */
+.charcoal-card {
+  background: linear-gradient(145deg, #2b2f36 0%, #202328 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 18px 42px -18px rgba(24, 26, 30, 0.45);
+  color: #faf9f6;
 }
 
-.ark-gold-text {
-  background: linear-gradient(135deg, #fde6a8 0%, #ebb949 55%, #d4a033 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.ark-gold-btn {
-  background: linear-gradient(135deg, #f7d275 0%, #ebb949 50%, #c99226 100%);
-  color: #0b101d;
-  box-shadow: 0 10px 28px -8px rgba(235, 185, 73, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-}
-
-.ark-gold-btn:hover {
-  filter: brightness(1.06);
+.dark .charcoal-card {
+  background: linear-gradient(145deg, #2d3138 0%, #1e2126 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
 }
 
 .tabular-nums {
@@ -114,7 +99,7 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.25);
+  background: rgba(118, 124, 135, 0.28);
   border-radius: 9999px;
 }
 

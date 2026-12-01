@@ -16,7 +16,7 @@ import {
 import { createCleanStarterState, createDemoState } from '../data/demoData';
 import { calculateSettlement, toTWD } from '../utils/financeEngine';
 
-const STORAGE_KEY = 'pairvault_ark_v2';
+const STORAGE_KEY = 'pairvault_home_v3';
 
 export interface ToastMessage {
   id: string;
@@ -36,6 +36,8 @@ interface AppContextValue {
   setShareModalOpen: (open: boolean) => void;
   settlementModalOpen: boolean;
   setSettlementModalOpen: (open: boolean) => void;
+  tourOpen: boolean;
+  setTourOpen: (open: boolean) => void;
   toast: ToastMessage | null;
   showToast: (text: string, undoAction?: () => void) => void;
 
@@ -114,6 +116,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [quickAddInitialMode, setQuickAddInitialMode] = useState<'manual' | 'receipt' | 'voice'>('manual');
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [settlementModalOpen, setSettlementModalOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   // Persist to LocalStorage (Local-First)
@@ -188,7 +191,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const completeOnboardingDemo = () => {
     setState((s) => ({ ...s, hasCompletedOnboarding: true, isDemoMode: true }));
-    showToast('✨ 歡迎體驗 Demo 伴侶空間！可隨時點擊頂部切換視角與身分');
+    setTourOpen(true);
   };
 
   const completeOnboardingCustom = (params: {
@@ -518,6 +521,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setShareModalOpen,
         settlementModalOpen,
         setSettlementModalOpen,
+        tourOpen,
+        setTourOpen,
         toast,
         showToast,
         setActiveView,

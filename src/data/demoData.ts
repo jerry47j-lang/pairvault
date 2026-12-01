@@ -41,7 +41,7 @@ export function createDemoState(): AppState {
     activeUserId: 'me',
     activeView: 'shared',
     privacyBlur: false,
-    darkMode: true,
+    darkMode: false,
     partners: {
       me: {
         id: 'me',

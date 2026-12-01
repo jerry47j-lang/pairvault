@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Camera, Delete, Keyboard, Lock, Mic, Sparkles, Users, X } from 'lucide-react';
+import { Camera, Delete, Home, Keyboard, Mic, Sparkles, User, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { CurrencyCode, PartnerId, SpaceScope, SplitMode, TxType } from '../types/finance';
 import { CURRENCY_RATES_TO_TWD, CURRENCY_SYMBOLS } from '../data/demoData';
@@ -63,7 +63,7 @@ export const QuickAddModal: React.FC = () => {
       setCategoryId(parsed.categoryId);
       setScope(parsed.scope);
       setInputMode('manual');
-      showToast('✨ AI 已填妥，確認即可記下');
+      showToast('✨ AI 已自動填好，確認一下即可記下');
     } finally {
       setAiParsing(false);
     }
@@ -115,48 +115,41 @@ export const QuickAddModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-obsidian-950/75 backdrop-blur-md sm:items-center sm:p-4 animate-fade-in"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-charcoal-950/50 backdrop-blur-md sm:items-center sm:p-4 animate-fade-in"
       onClick={closeQuickAdd}
     >
-      {/* Ultra-compact zero-scroll modal — fits cleanly inside 680px viewports */}
       <div
-        className="w-full max-w-md overflow-hidden rounded-t-[28px] border border-slate-200 bg-white shadow-2xl dark:border-amber-400/20 dark:bg-[#0B101D] sm:rounded-[28px] animate-slide-up"
+        className="w-full max-w-md overflow-hidden rounded-t-[30px] border border-mist-200 bg-white shadow-home-float dark:border-charcoal-700 dark:bg-charcoal-900 sm:rounded-[30px] animate-slide-up"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Guard Bar */}
-        <div
-          className={`flex items-center justify-between px-4 py-2.5 ${
-            isShared
-              ? 'bg-gradient-to-r from-amber-500/20 via-gold-400/15 to-transparent text-amber-700 dark:text-gold-300'
-              : 'bg-gradient-to-r from-indigo-500/20 via-blue-500/10 to-transparent text-indigo-700 dark:text-indigo-300'
-          }`}
-        >
-          <div className="flex items-center gap-1.5">
+        {/* Soft Architectural Top Bar */}
+        <div className="flex items-center justify-between border-b border-mist-200 bg-mist-50 px-4 py-3 dark:border-charcoal-800 dark:bg-charcoal-800/70">
+          <div className="flex items-center gap-1 rounded-full bg-mist-200/80 p-1 dark:bg-charcoal-900">
             <button
               type="button"
               onClick={() => setScope('personal')}
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold transition ${
                 !isShared
-                  ? 'bg-indigo-600 text-white'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  ? 'bg-charcoal-900 text-white dark:bg-white dark:text-charcoal-900'
+                  : 'text-charcoal-600 dark:text-slate-400'
               }`}
             >
-              <Lock className="h-3 w-3" /> 私密
+              <User className="h-3 w-3" /> 記在自己
             </button>
             <button
               type="button"
               onClick={() => setScope('shared')}
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold transition ${
                 isShared
-                  ? 'ark-gold-btn'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  ? 'bg-charcoal-900 text-white dark:bg-white dark:text-charcoal-900'
+                  : 'text-charcoal-600 dark:text-slate-400'
               }`}
             >
-              <Users className="h-3 w-3" /> 共享
+              <Home className="h-3 w-3" /> 記在我們家
             </button>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1">
             {(['manual', 'receipt', 'voice'] as const).map((m) => {
               const Icon = m === 'manual' ? Keyboard : m === 'receipt' ? Camera : Mic;
               return (
@@ -167,8 +160,8 @@ export const QuickAddModal: React.FC = () => {
                   title={m === 'manual' ? '手記' : m === 'receipt' ? '拍收據' : '語音 AI'}
                   className={`rounded-lg p-1.5 transition ${
                     inputMode === m
-                      ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                      : 'text-slate-400 hover:bg-black/5 dark:hover:bg-white/10'
+                      ? 'bg-charcoal-900 text-white dark:bg-white dark:text-charcoal-900'
+                      : 'text-charcoal-500 hover:bg-mist-200 dark:text-slate-400 dark:hover:bg-charcoal-700'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -177,7 +170,7 @@ export const QuickAddModal: React.FC = () => {
             })}
             <button
               onClick={closeQuickAdd}
-              className="ml-1 rounded-full p-1 text-slate-400 hover:bg-black/5 dark:hover:bg-white/10"
+              className="ml-1 rounded-full p-1 text-charcoal-500 hover:bg-mist-200 dark:hover:bg-charcoal-700"
             >
               <X className="h-4 w-4" />
             </button>
@@ -187,21 +180,21 @@ export const QuickAddModal: React.FC = () => {
         <div className="space-y-3 p-4">
           {inputMode !== 'manual' ? (
             <div className="space-y-3 py-1">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-gold-500 dark:text-gold-300">
-                <Sparkles className="h-3.5 w-3.5" />
-                {inputMode === 'receipt' ? '上傳收據或刷卡截圖' : '一句話 AI 記帳'}
+              <div className="flex items-center gap-1.5 text-xs font-bold text-charcoal-800 dark:text-slate-200">
+                <Sparkles className="h-3.5 w-3.5 text-sage-600" />
+                {inputMode === 'receipt' ? '拍收據或刷卡截圖（免連銀行）' : '像傳訊息一樣說一句話記帳'}
               </div>
               {inputMode === 'receipt' && (
-                <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-gold-400/40 bg-gold-400/5 py-5 text-xs text-slate-400 hover:bg-gold-400/10">
-                  <Camera className="mb-1.5 h-6 w-6 text-gold-400" />
-                  <span>點擊拍照或選取截圖</span>
+                <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-mist-300 bg-mist-50 py-5 text-xs text-charcoal-500 hover:bg-mist-100 dark:border-charcoal-700 dark:bg-charcoal-800">
+                  <Camera className="mb-1.5 h-6 w-6 text-charcoal-600 dark:text-slate-300" />
+                  <span>點擊上傳收據照片</span>
                   <input
                     type="file"
                     accept="image/*"
                     className="hidden"
                     onChange={(e) => {
                       const file = e.target.files?.[0];
-                      if (file) handleAiParse(`全聯採買 865元`);
+                      if (file) handleAiParse('全聯日用品 865元 共同');
                     }}
                   />
                 </label>
@@ -210,16 +203,16 @@ export const QuickAddModal: React.FC = () => {
                 rows={2}
                 value={aiPrompt}
                 onChange={(e) => setAiPrompt(e.target.value)}
-                placeholder="例：跟另一半吃拉麵 640 我先墊"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-white/10 dark:bg-white/5 dark:text-white"
+                placeholder="例：剛跟另一半吃拉麵 640 我先墊"
+                className="w-full rounded-xl border border-mist-200 bg-mist-50 px-3 py-2 text-sm text-charcoal-900 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
               />
               <div className="flex flex-wrap gap-1.5">
-                {['跟另一半吃拉麵 640 我先墊', '好市多日用品 1580 共同', '買咖啡豆 480 私密'].map((s) => (
+                {['跟另一半吃拉麵 640 我先墊', '好市多日用品 1580 家裡用', '買咖啡豆 480 自己'].map((s) => (
                   <button
                     key={s}
                     type="button"
                     onClick={() => handleAiParse(s)}
-                    className="rounded-full border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-slate-500 hover:border-gold-400 hover:text-gold-500 dark:border-white/10 dark:text-slate-300"
+                    className="rounded-full border border-mist-200 bg-mist-50 px-2.5 py-1 text-[11px] font-medium text-charcoal-600 hover:border-charcoal-700 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-slate-300"
                   >
                     {s}
                   </button>
@@ -229,15 +222,15 @@ export const QuickAddModal: React.FC = () => {
                 type="button"
                 disabled={aiParsing}
                 onClick={() => handleAiParse()}
-                className="ark-gold-btn w-full rounded-xl py-2.5 text-xs font-extrabold"
+                className="w-full rounded-xl bg-charcoal-900 py-2.5 text-xs font-extrabold text-white hover:bg-charcoal-800 dark:bg-white dark:text-charcoal-900"
               >
-                {aiParsing ? '解析中...' : '✨ 自動解析填入'}
+                {aiParsing ? '解析中...' : '✨ 解析並填入'}
               </button>
             </div>
           ) : (
             <>
-              {/* Compact Hero Amount Row */}
-              <div className="flex items-center justify-between rounded-2xl border border-slate-200/80 bg-slate-50 px-3.5 py-2.5 dark:border-white/10 dark:bg-white/[0.04]">
+              {/* Clean Paper Amount Display */}
+              <div className="flex items-center justify-between rounded-2xl border border-mist-200 bg-mist-50 px-3.5 py-2.5 dark:border-charcoal-700 dark:bg-charcoal-800">
                 <div>
                   <div className="flex items-center gap-1.5">
                     <button
@@ -249,8 +242,8 @@ export const QuickAddModal: React.FC = () => {
                       }}
                       className={`rounded-md px-1.5 py-0.5 text-[10px] font-extrabold ${
                         txType === 'expense'
-                          ? 'bg-rose-500/15 text-rose-500'
-                          : 'bg-emerald-500/15 text-emerald-400'
+                          ? 'bg-clay-100 text-clay-500 dark:bg-rose-500/20 dark:text-rose-300'
+                          : 'bg-sage-100 text-sage-600 dark:bg-emerald-500/20 dark:text-emerald-300'
                       }`}
                     >
                       {txType === 'expense' ? '支出 ⇄' : '收入 ⇄'}
@@ -258,17 +251,17 @@ export const QuickAddModal: React.FC = () => {
                     <select
                       value={currency}
                       onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
-                      className="bg-transparent text-[11px] font-bold text-slate-400 outline-none"
+                      className="bg-transparent text-[11px] font-bold text-charcoal-500 outline-none dark:text-slate-300"
                     >
-                      <option value="TWD" className="text-slate-900">TWD</option>
-                      <option value="JPY" className="text-slate-900">JPY</option>
-                      <option value="USD" className="text-slate-900">USD</option>
+                      <option value="TWD">TWD</option>
+                      <option value="JPY">JPY</option>
+                      <option value="USD">USD</option>
                     </select>
                     {(expr.includes('+') || expr.includes('-')) && (
-                      <span className="font-mono text-[11px] text-slate-400">{expr}</span>
+                      <span className="font-mono text-[11px] text-charcoal-500">{expr}</span>
                     )}
                   </div>
-                  <div className="mt-0.5 text-2xl font-extrabold tracking-tight text-slate-900 tabular-nums dark:text-white">
+                  <div className="mt-0.5 text-2xl font-extrabold tracking-tight text-charcoal-900 tabular-nums dark:text-white">
                     {CURRENCY_SYMBOLS[currency]}{' '}
                     {computedAmount > 0 ? computedAmount.toLocaleString('zh-TW') : '0'}
                   </div>
@@ -277,11 +270,11 @@ export const QuickAddModal: React.FC = () => {
                   type="date"
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-600 dark:border-white/10 dark:bg-obsidian-850 dark:text-slate-300"
+                  className="rounded-lg border border-mist-200 bg-white px-2 py-1 text-[11px] font-semibold text-charcoal-700 dark:border-charcoal-600 dark:bg-charcoal-900 dark:text-slate-200"
                 />
               </div>
 
-              {/* 4x2 Compact Category Grid */}
+              {/* 4x2 Category Grid */}
               <div className="grid grid-cols-4 gap-1.5">
                 {filteredCats.map((cat) => {
                   const active = categoryId === cat.id;
@@ -292,10 +285,8 @@ export const QuickAddModal: React.FC = () => {
                       onClick={() => setCategoryId(cat.id)}
                       className={`flex items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-bold transition ${
                         active
-                          ? isShared
-                            ? 'ark-gold-btn'
-                            : 'bg-indigo-600 text-white'
-                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-white/[0.05] dark:text-slate-300 dark:hover:bg-white/10'
+                          ? 'bg-charcoal-900 text-white dark:bg-white dark:text-charcoal-900'
+                          : 'bg-mist-100 text-charcoal-700 hover:bg-mist-200 dark:bg-charcoal-800 dark:text-slate-300'
                       }`}
                     >
                       <span>{cat.emoji}</span>
@@ -305,20 +296,20 @@ export const QuickAddModal: React.FC = () => {
                 })}
               </div>
 
-              {/* Single-line Shared Split Strip + Merchant */}
+              {/* Merchant + Split */}
               <div className="flex flex-wrap items-center gap-1.5">
                 <input
                   value={merchant}
                   onChange={(e) => setMerchant(e.target.value)}
                   placeholder="品項 / 商家（選填）"
-                  className="min-w-[120px] flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs outline-none focus:border-gold-400 dark:border-white/10 dark:bg-white/[0.04] dark:text-white"
+                  className="min-w-[120px] flex-1 rounded-xl border border-mist-200 bg-mist-50 px-3 py-1.5 text-xs text-charcoal-900 outline-none focus:border-charcoal-700 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
                 />
                 {isShared && txType === 'expense' && (
                   <>
                     <select
                       value={paidBy}
                       onChange={(e) => setPaidBy(e.target.value as PartnerId | 'joint')}
-                      className="rounded-xl border border-gold-400/30 bg-gold-400/10 px-2 py-1.5 text-[11px] font-bold text-amber-700 dark:bg-obsidian-850 dark:text-gold-300"
+                      className="rounded-xl border border-mist-200 bg-mist-100 px-2 py-1.5 text-[11px] font-bold text-charcoal-800 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-slate-200"
                     >
                       <option value="me">{state.partners.me.name}先付</option>
                       <option value="partner">{state.partners.partner.name}先付</option>
@@ -328,7 +319,7 @@ export const QuickAddModal: React.FC = () => {
                       <select
                         value={splitMode}
                         onChange={(e) => setSplitMode(e.target.value as SplitMode)}
-                        className="rounded-xl border border-slate-200 bg-slate-50 px-2 py-1.5 text-[11px] font-bold text-slate-700 dark:border-white/10 dark:bg-obsidian-850 dark:text-slate-200"
+                        className="rounded-xl border border-mist-200 bg-mist-50 px-2 py-1.5 text-[11px] font-bold text-charcoal-700 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-slate-200"
                       >
                         <option value="income_ratio">
                           {Math.round(state.household.defaultSplitMeRatio * 100)}/
@@ -342,7 +333,7 @@ export const QuickAddModal: React.FC = () => {
                 )}
               </div>
 
-              {/* Compact Calculator Keypad (Fits cleanly in 680px!) */}
+              {/* Compact Keypad */}
               <div className="grid grid-cols-4 gap-1.5">
                 {['7', '8', '9', 'DEL', '4', '5', '6', '+', '1', '2', '3', '-', '00', '0', '.'].map(
                   (key) => (
@@ -350,7 +341,7 @@ export const QuickAddModal: React.FC = () => {
                       key={key}
                       type="button"
                       onClick={() => handleKey(key)}
-                      className="flex h-10 items-center justify-center rounded-xl border border-slate-200/70 bg-slate-100 text-sm font-bold text-slate-900 transition hover:bg-slate-200 active:scale-95 dark:border-white/10 dark:bg-[#161F33] dark:text-white dark:hover:bg-[#1E2942]"
+                      className="flex h-10 items-center justify-center rounded-xl border border-mist-200/80 bg-mist-50 text-sm font-bold text-charcoal-900 transition hover:bg-mist-200 active:scale-95 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white dark:hover:bg-charcoal-700"
                     >
                       {key === 'DEL' ? <Delete className="h-4 w-4" /> : key}
                     </button>
@@ -359,9 +350,7 @@ export const QuickAddModal: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleSubmit}
-                  className={`flex h-10 items-center justify-center rounded-xl text-xs font-extrabold transition active:scale-95 ${
-                    isShared ? 'ark-gold-btn' : 'bg-indigo-600 text-white hover:bg-indigo-500'
-                  }`}
+                  className="flex h-10 items-center justify-center rounded-xl bg-charcoal-900 text-xs font-extrabold text-white transition hover:bg-charcoal-800 active:scale-95 dark:bg-white dark:text-charcoal-900"
                 >
                   ✓ 記下
                 </button>
