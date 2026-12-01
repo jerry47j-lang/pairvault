@@ -57,7 +57,11 @@ export const PaydayRitualModal: React.FC = () => {
 
         <div className="space-y-4 p-6">
           <p className="text-xs leading-relaxed text-charcoal-600 dark:text-slate-300">
-            發薪日先把要存的錢撥進夢想與共同池，剩下的錢就**零罪惡感、不用天天記帳也能安心花**！
+            發薪日先把要存的錢撥進夢想與共同池，剩下的錢就
+            <strong className="font-bold text-charcoal-900 dark:text-white">
+              零罪惡感、不用天天記帳也能安心花
+            </strong>
+            ！
           </p>
 
           <div>

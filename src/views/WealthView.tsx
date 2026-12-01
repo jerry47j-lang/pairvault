@@ -106,7 +106,12 @@ export const WealthView: React.FC = () => {
         axisLabel: {
           color: '#9CA3AF',
           fontSize: 11,
-          formatter: (val: number) => (state.privacyBlur ? '•••' : `${(val / 10000).toFixed(0)}萬`),
+          formatter: (val: number) =>
+            state.privacyBlur
+              ? '•••'
+              : Math.abs(val) >= 10000
+              ? `${(val / 10000).toFixed(1).replace(/\.0$/, '')}萬`
+              : `$${val.toLocaleString()}`,
         },
       },
       series: [

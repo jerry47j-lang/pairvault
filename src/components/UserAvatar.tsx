@@ -9,7 +9,14 @@ interface UserAvatarProps {
 
 /** Refined monochrome/sage monogram avatar replacing childish emojis */
 export const UserAvatar: React.FC<UserAvatarProps> = ({ id, name, size = 'sm' }) => {
-  const initial = name.trim().slice(-1) || (id === 'me' ? '我' : '伴');
+  const trimmed = name.trim();
+  const initial = !trimmed
+    ? id === 'me'
+      ? '我'
+      : '伴'
+    : /^[A-Za-z0-9]/.test(trimmed)
+    ? trimmed[0].toUpperCase()
+    : trimmed.slice(-1);
   const dims =
     size === 'xs'
       ? 'h-5 w-5 text-[10px]'

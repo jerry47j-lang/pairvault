@@ -57,7 +57,9 @@ export const CheckInModal: React.FC = () => {
 
         <div className="space-y-4 p-6">
           <p className="text-xs leading-relaxed text-charcoal-600 dark:text-slate-300">
-            不用天天記帳！瞄一眼網銀把下方數字改成**現在的真實餘額**，系統自動幫你更新資產成長。
+            不用天天記帳！瞄一眼網銀把下方數字改成
+            <strong className="font-bold text-charcoal-900 dark:text-white">現在的真實餘額</strong>
+            ，系統自動幫你更新資產成長。
           </p>
 
           <div className="space-y-3">
