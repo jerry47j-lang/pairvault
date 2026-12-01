@@ -35,8 +35,14 @@ interface AppContextValue {
   setActiveTab: (tab: NavTab) => void;
   quickAddOpen: boolean;
   quickAddInitialMode: 'manual' | 'receipt' | 'voice';
-  openQuickAdd: (mode?: 'manual' | 'receipt' | 'voice') => void;
+  quickAddPresetDate: string | null;
+  openQuickAdd: (mode?: 'manual' | 'receipt' | 'voice', presetDate?: string) => void;
   closeQuickAdd: () => void;
+  selectedMonth: string; // YYYY-MM
+  setSelectedMonth: (ym: string) => void;
+  shiftSelectedMonth: (delta: number) => void;
+  recurringModalOpen: boolean;
+  setRecurringModalOpen: (open: boolean) => void;
   shareModalOpen: boolean;
   setShareModalOpen: (open: boolean) => void;
   settlementModalOpen: boolean;
@@ -98,6 +104,10 @@ interface AppContextValue {
 
   // Transactions
   addTransaction: (tx: Omit<Transaction, 'id' | 'createdAt' | 'reactions' | 'comments'>) => void;
+  updateTransaction: (
+    id: string,
+    patch: Partial<Pick<Transaction, 'merchant' | 'amount' | 'categoryId' | 'date' | 'type' | 'note'>>
+  ) => void;
   deleteTransaction: (id: string) => void;
   promoteToShared: (id: string, splitRatioMe?: number) => void;
   toggleReaction: (txId: string, emoji: string) => void;
@@ -112,9 +122,12 @@ interface AppContextValue {
   addHolding: (h: Omit<Holding, 'id'>) => void;
   deleteHolding: (id: string) => void;
   addGoal: (g: Omit<Goal, 'id'>) => void;
+  updateGoal: (id: string, patch: Partial<Pick<Goal, 'name' | 'targetAmount' | 'emoji'>>) => void;
+  deleteGoal: (id: string) => void;
   contributeGoal: (goalId: string, amount: number) => void;
   addAccount: (a: Omit<Account, 'id' | 'lastUpdated'>) => void;
   addRecurring: (r: Omit<RecurringItem, 'id'>) => void;
+  deleteRecurring: (id: string) => void;
 
   // Settings & Backup
   updateHousehold: (patch: Partial<AppState['household']>) => void;
@@ -152,6 +165,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [activeTab, setActiveTabRaw] = useState<NavTab>('home');
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [quickAddInitialMode, setQuickAddInitialMode] = useState<'manual' | 'receipt' | 'voice'>('manual');
+  const [quickAddPresetDate, setQuickAddPresetDate] = useState<string | null>(null);
+  const [selectedMonth, setSelectedMonth] = useState<string>(() => new Date().toISOString().slice(0, 7));
+  const [recurringModalOpen, setRecurringModalOpen] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [settlementModalOpen, setSettlementModalOpen] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
@@ -212,11 +228,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return () => window.removeEventListener('keydown', handler);
   }, []);
 
-  const openQuickAdd = (mode: 'manual' | 'receipt' | 'voice' = 'manual') => {
+  const openQuickAdd = (mode: 'manual' | 'receipt' | 'voice' = 'manual', presetDate?: string) => {
     setQuickAddInitialMode(mode);
+    setQuickAddPresetDate(presetDate ?? null);
     setQuickAddOpen(true);
   };
-  const closeQuickAdd = () => setQuickAddOpen(false);
+  const closeQuickAdd = () => {
+    setQuickAddOpen(false);
+    setQuickAddPresetDate(null);
+  };
+
+  const shiftSelectedMonth = (delta: number) => {
+    setSelectedMonth((prev) => {
+      const [y, m] = prev.split('-').map(Number);
+      const d = new Date(y, m - 1 + delta, 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    });
+  };
   const setActiveView = (view: SpaceView) => setState((s) => ({ ...s, activeView: view }));
 
   const setActiveUserId = (id: PartnerId) => {
@@ -615,9 +643,31 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast('已移除持股');
   };
 
+  const updateTransaction: AppContextValue['updateTransaction'] = (id, patch) => {
+    setState((prev) => ({
+      ...prev,
+      transactions: prev.transactions.map((tx) => (tx.id === id ? { ...tx, ...patch } : tx)),
+    }));
+    playSaveChime();
+    showToast('✅ 已更新這筆紀錄');
+  };
+
   const addGoal: AppContextValue['addGoal'] = (g) => {
     setState((prev) => ({ ...prev, goals: [{ ...g, id: `g_${Date.now()}` }, ...prev.goals] }));
     showToast(`已建立新夢想：${g.name}`);
+  };
+
+  const updateGoal: AppContextValue['updateGoal'] = (id, patch) => {
+    setState((prev) => ({
+      ...prev,
+      goals: prev.goals.map((g) => (g.id === id ? { ...g, ...patch } : g)),
+    }));
+    showToast('✅ 已更新夢想目標');
+  };
+
+  const deleteGoal = (id: string) => {
+    setState((prev) => ({ ...prev, goals: prev.goals.filter((g) => g.id !== id) }));
+    showToast('已移除該夢想目標');
   };
 
   const contributeGoal = (goalId: string, amount: number) => {
@@ -662,11 +712,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const addRecurring: AppContextValue['addRecurring'] = (r) => {
     setState((prev) => ({ ...prev, recurring: [...prev.recurring, { ...r, id: `r_${Date.now()}` }] }));
-    showToast(`已加入固定帳單：${r.name}`);
+    playSaveChime();
+    showToast(`✅ 已加入固定帳單：${r.name}`);
+  };
+
+  const deleteRecurring = (id: string) => {
+    setState((prev) => ({ ...prev, recurring: prev.recurring.filter((r) => r.id !== id) }));
+    showToast('已移除固定帳單');
   };
 
   const updateHousehold = (patch: Partial<AppState['household']>) =>
-    setState((prev) => ({ ...prev, household: { ...prev.household, ...patch } }));
+    setState((prev) => ({
+      ...prev,
+      activeView: patch.isSoloMode ? 'personal' : prev.activeView,
+      household: { ...prev.household, ...patch },
+    }));
 
   const updateAiSettings = (patch: Partial<AISettings>) =>
     setState((prev) => ({ ...prev, aiSettings: { ...prev.aiSettings, ...patch } }));
@@ -728,8 +788,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setActiveTab,
         quickAddOpen,
         quickAddInitialMode,
+        quickAddPresetDate,
         openQuickAdd,
         closeQuickAdd,
+        selectedMonth,
+        setSelectedMonth,
+        shiftSelectedMonth,
+        recurringModalOpen,
+        setRecurringModalOpen,
         shareModalOpen,
         setShareModalOpen,
         settlementModalOpen,
@@ -761,6 +827,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         deleteAccount,
         completeGoal,
         addTransaction,
+        updateTransaction,
         deleteTransaction,
         promoteToShared,
         toggleReaction,
@@ -771,9 +838,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         addHolding,
         deleteHolding,
         addGoal,
+        updateGoal,
+        deleteGoal,
         contributeGoal,
         addAccount,
         addRecurring,
+        deleteRecurring,
         updateHousehold,
         updateAiSettings,
         togglePartnerNetWorthShare,

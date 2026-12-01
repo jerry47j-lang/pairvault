@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import type { EChartsOption } from 'echarts';
-import { Bot, Plus, Target, Waves } from 'lucide-react';
+import { Bot, Check, Pencil, Plus, Target, Trash2, Waves } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import {
   buildSankeyData,
@@ -14,12 +14,23 @@ import { MoneyText } from '../components/MoneyText';
 import { AiCfoView } from './AiCfoView';
 
 export const InsightsView: React.FC = () => {
-  const { state, addGoal, setDepositingGoalId, setCompletingGoalId } = useApp();
+  const {
+    state,
+    addGoal,
+    updateGoal,
+    deleteGoal,
+    setDepositingGoalId,
+    setCompletingGoalId,
+    openQuickAdd,
+  } = useApp();
   const [innerTab, setInnerTab] = useState<'flow' | 'ai'>('flow');
   const [showNewGoal, setShowNewGoal] = useState(false);
   const [goalName, setGoalName] = useState('');
   const [goalEmoji, setGoalEmoji] = useState('🏖️');
   const [goalTarget, setGoalTarget] = useState(100000);
+  const [editingGoalId, setEditingGoalId] = useState<string | null>(null);
+  const [editGoalName, setEditGoalName] = useState('');
+  const [editGoalTarget, setEditGoalTarget] = useState('');
 
   const { activeView, activeUserId, partners, darkMode } = state;
   const flowData = buildSankeyData(state);
@@ -148,7 +159,24 @@ export const InsightsView: React.FC = () => {
               </div>
             </div>
             <div className="mt-3">
-              <EChartBox option={flowChartOption} height={270} />
+              {flowData.links.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-mist-300 bg-mist-50/70 py-10 text-center dark:border-charcoal-700 dark:bg-charcoal-800/40">
+                  <div className="text-sm font-extrabold text-charcoal-900 dark:text-white">
+                    尚無收支水流資料
+                  </div>
+                  <p className="mt-1 text-xs text-charcoal-500">
+                    記下第一筆薪水或支出後，這裡會自動畫出你的金錢流向圖！
+                  </p>
+                  <button
+                    onClick={() => openQuickAdd('manual')}
+                    className="mt-3 inline-flex items-center gap-1 rounded-xl bg-charcoal-900 px-4 py-2 text-xs font-extrabold text-white dark:bg-white dark:text-charcoal-900"
+                  >
+                    <Plus className="h-3.5 w-3.5" /> 新增第一筆收支
+                  </button>
+                </div>
+              ) : (
+                <EChartBox option={flowChartOption} height={270} />
+              )}
             </div>
           </div>
 
@@ -249,14 +277,74 @@ export const InsightsView: React.FC = () => {
                       key={goal.id}
                       className="rounded-2xl border border-mist-200 bg-mist-50/70 p-3.5 dark:border-charcoal-700 dark:bg-charcoal-800/60"
                     >
-                      <div className="flex items-center justify-between text-xs">
+                      <div className="flex items-center justify-between gap-2 text-xs">
                         <span className="font-bold text-charcoal-900 dark:text-white">
                           {goal.emoji} {goal.name}
                         </span>
-                        <span className="font-bold text-sage-600 tabular-nums dark:text-emerald-400">
-                          {pct}% · {getGoalEtaLabel(goal)}
-                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-bold text-sage-600 tabular-nums dark:text-emerald-400">
+                            {pct}% · {getGoalEtaLabel(goal)}
+                          </span>
+                          <button
+                            onClick={() => {
+                              if (editingGoalId === goal.id) {
+                                setEditingGoalId(null);
+                              } else {
+                                setEditingGoalId(goal.id);
+                                setEditGoalName(goal.name);
+                                setEditGoalTarget(String(goal.targetAmount));
+                              }
+                            }}
+                            title="修改夢想名稱或目標金額"
+                            className="rounded-lg p-1 text-charcoal-400 hover:bg-white hover:text-charcoal-900 dark:hover:bg-charcoal-900"
+                          >
+                            <Pencil className="h-3 w-3" />
+                          </button>
+                          <button
+                            onClick={() => deleteGoal(goal.id)}
+                            title="刪除夢想"
+                            className="rounded-lg p-1 text-charcoal-400 hover:bg-white hover:text-clay-500 dark:hover:bg-charcoal-900"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </button>
+                        </div>
                       </div>
+
+                      {editingGoalId === goal.id && (
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            const targetNum = Number(editGoalTarget) || 0;
+                            if (!editGoalName.trim() || targetNum <= 0) return;
+                            updateGoal(goal.id, {
+                              name: editGoalName.trim(),
+                              targetAmount: targetNum,
+                            });
+                            setEditingGoalId(null);
+                          }}
+                          className="mt-2 flex flex-wrap gap-1.5 rounded-xl bg-white p-2 dark:bg-charcoal-900"
+                        >
+                          <input
+                            value={editGoalName}
+                            onChange={(e) => setEditGoalName(e.target.value)}
+                            placeholder="夢想名稱"
+                            className="min-w-[120px] flex-1 rounded-lg border border-mist-200 px-2 py-1 text-xs font-bold text-charcoal-900 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
+                          />
+                          <input
+                            type="number"
+                            value={editGoalTarget}
+                            onChange={(e) => setEditGoalTarget(e.target.value)}
+                            placeholder="目標金額"
+                            className="w-24 rounded-lg border border-mist-200 px-2 py-1 text-xs font-extrabold tabular-nums text-charcoal-900 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
+                          />
+                          <button
+                            type="submit"
+                            className="inline-flex items-center gap-0.5 rounded-lg bg-charcoal-900 px-2.5 py-1 text-[11px] font-extrabold text-white dark:bg-white dark:text-charcoal-900"
+                          >
+                            <Check className="h-3 w-3" /> 儲存
+                          </button>
+                        </form>
+                      )}
                       <div className="mt-2 flex h-2 overflow-hidden rounded-full bg-mist-200 dark:bg-charcoal-700">
                         <div className="bg-charcoal-900 dark:bg-white" style={{ width: `${(pct * mePct) / 100}%` }} />
                         <div className="bg-sage-500" style={{ width: `${(pct * (100 - mePct)) / 100}%` }} />

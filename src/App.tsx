@@ -24,6 +24,7 @@ import { PaydayRitualModal } from './components/PaydayRitualModal';
 import { CheckInModal } from './components/CheckInModal';
 import { GoalCompleteModal } from './components/GoalCompleteModal';
 import { GoalDepositModal } from './components/GoalDepositModal';
+import { RecurringModal } from './components/RecurringModal';
 import { QuickAddModal } from './components/QuickAddModal';
 import { ShareArkModal } from './components/ShareArkModal';
 import { SettlementModal } from './components/SettlementModal';
@@ -165,27 +166,34 @@ const AppShell: React.FC = () => {
       <div className="flex min-h-screen flex-col lg:pl-60">
         <header className="sticky top-0 z-20 border-b border-mist-200/80 bg-mist-50/85 backdrop-blur-xl dark:border-charcoal-800 dark:bg-charcoal-950/85">
           <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
-            {/* Simple 2-Pocket Capsule Switcher */}
-            <div className="flex items-center gap-1 rounded-full bg-mist-200/75 p-1 dark:bg-charcoal-800">
-              {spaceTabs.map((t) => {
-                const Icon = t.icon;
-                const active = state.activeView === t.id || (t.id === 'shared' && state.activeView === 'combined');
-                return (
-                  <button
-                    key={t.id}
-                    onClick={() => setActiveView(t.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-extrabold transition-all duration-200 ${
-                      active
-                        ? 'bg-charcoal-900 text-white shadow-sm dark:bg-white dark:text-charcoal-900'
-                        : 'text-charcoal-600 hover:text-charcoal-900 dark:text-slate-400 dark:hover:text-white'
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                    <span>{t.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+            {/* Simple 2-Pocket Capsule Switcher (or pure solo badge in solo mode!) */}
+            {state.household.isSoloMode ? (
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-mist-200/75 px-3.5 py-1.5 text-xs font-extrabold text-charcoal-900 dark:bg-charcoal-800 dark:text-white">
+                <User className="h-3.5 w-3.5" />
+                <span>{state.partners.me.name} 的個人空間</span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1 rounded-full bg-mist-200/75 p-1 dark:bg-charcoal-800">
+                {spaceTabs.map((t) => {
+                  const Icon = t.icon;
+                  const active = state.activeView === t.id || (t.id === 'shared' && state.activeView === 'combined');
+                  return (
+                    <button
+                      key={t.id}
+                      onClick={() => setActiveView(t.id)}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-extrabold transition-all duration-200 ${
+                        active
+                          ? 'bg-charcoal-900 text-white shadow-sm dark:bg-white dark:text-charcoal-900'
+                          : 'text-charcoal-600 hover:text-charcoal-900 dark:text-slate-400 dark:hover:text-white'
+                      }`}
+                    >
+                      <Icon className="h-3.5 w-3.5" />
+                      <span>{t.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             {/* Right Controls */}
             <div className="flex items-center gap-1">
@@ -343,6 +351,7 @@ const AppShell: React.FC = () => {
       <CheckInModal />
       <GoalCompleteModal />
       <GoalDepositModal />
+      <RecurringModal />
       <QuickAddModal />
       <ShareArkModal />
       <SettlementModal />

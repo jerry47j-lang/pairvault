@@ -3,9 +3,14 @@ import type { EChartsOption } from 'echarts';
 import {
   ArrowUpRight,
   Calendar,
+  Check,
+  ChevronLeft,
+  ChevronRight,
   List,
   MessageCircle,
+  Pencil,
   PieChart,
+  Plus,
   Scale,
   Search,
   Send,
@@ -22,12 +27,16 @@ import { UserAvatar } from '../components/UserAvatar';
 export const LedgerView: React.FC = () => {
   const {
     state,
+    selectedMonth,
+    shiftSelectedMonth,
+    updateTransaction,
     deleteTransaction,
     promoteToShared,
     toggleReaction,
     addComment,
     setSettlementModalOpen,
     setCheckInModalOpen,
+    openQuickAdd,
   } = useApp();
 
   // OsidOri Screen 3 signature 3-tab monthly ledger: 收支明細 | 支出分擔 | 收支日曆
@@ -37,13 +46,23 @@ export const LedgerView: React.FC = () => {
   const [filterType, setFilterType] = useState<'all' | 'unsettled' | 'expense' | 'income'>('all');
   const [expandedTxId, setExpandedTxId] = useState<string | null>(null);
   const [commentDraft, setCommentDraft] = useState('');
+  const [editingTxId, setEditingTxId] = useState<string | null>(null);
+  const [editMerchant, setEditMerchant] = useState('');
+  const [editAmount, setEditAmount] = useState('');
+  const [editDate, setEditDate] = useState('');
+  const [editCategoryId, setEditCategoryId] = useState('food');
 
   const { activeView, activeUserId, categories, partners, darkMode } = state;
   const catMap = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
 
+  const [selYear, selMonthNum] = selectedMonth.split('-').map(Number);
+
   const scopedTxs = useMemo(
-    () => filterBySpace(state.transactions, activeView, activeUserId),
-    [state.transactions, activeView, activeUserId]
+    () =>
+      filterBySpace(state.transactions, activeView, activeUserId).filter((tx) =>
+        tx.date.startsWith(selectedMonth)
+      ),
+    [state.transactions, activeView, activeUserId, selectedMonth]
   );
 
   const visibleTxs = useMemo(() => {
@@ -176,16 +195,34 @@ export const LedgerView: React.FC = () => {
 
   return (
     <div className="space-y-4 animate-fade-in">
-      {/* 80/20 Anti-OCD Gentle Banner */}
+      {/* Month Switcher + 80/20 Gentle Reminder */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-sage-100/70 px-4 py-2.5 text-xs dark:bg-emerald-500/15">
-        <span className="font-semibold text-charcoal-800 dark:text-slate-200">
-          🌿 <strong>80/20 輕鬆記</strong>：小錢不用記，超過 $1,000 或家裡共同開銷再隨手記就好
-        </span>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => shiftSelectedMonth(-1)}
+            aria-label="上個月"
+            className="rounded-lg bg-white/80 p-1 text-charcoal-700 hover:bg-white dark:bg-charcoal-800 dark:text-slate-200"
+          >
+            <ChevronLeft className="h-3.5 w-3.5" />
+          </button>
+          <span className="min-w-[92px] text-center text-xs font-extrabold tabular-nums text-charcoal-900 dark:text-white">
+            {selYear} 年 {selMonthNum} 月
+          </span>
+          <button
+            type="button"
+            onClick={() => shiftSelectedMonth(1)}
+            aria-label="下個月"
+            className="rounded-lg bg-white/80 p-1 text-charcoal-700 hover:bg-white dark:bg-charcoal-800 dark:text-slate-200"
+          >
+            <ChevronRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
         <button
           onClick={() => setCheckInModalOpen(true)}
           className="font-extrabold text-sage-600 underline hover:opacity-80 dark:text-emerald-300"
         >
-          直接更新銀行餘額 →
+          小錢免記 · 直接更新銀行餘額 →
         </button>
       </div>
 
@@ -225,20 +262,29 @@ export const LedgerView: React.FC = () => {
           />
         </div>
 
-        {!state.household.isSoloMode && (
+        <div className="flex flex-wrap items-center gap-2">
           <button
-            onClick={() => setSettlementModalOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-mist-200 bg-mist-50 px-3.5 py-2 text-xs font-extrabold text-charcoal-900 hover:bg-white dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
+            onClick={() => openQuickAdd('manual')}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-charcoal-900 px-3.5 py-2 text-xs font-extrabold text-white transition hover:bg-charcoal-800 active:scale-[0.98] dark:bg-white dark:text-charcoal-900"
           >
-            <Scale className="h-3.5 w-3.5" />
-            月底結算
-            {settlement.transferAmount > 0 && (
-              <span className="rounded-md bg-sage-100 px-1.5 py-0.5 text-[10px] text-sage-600 dark:bg-emerald-500/20 dark:text-emerald-300">
-                <MoneyText amountTWD={settlement.transferAmount} />
-              </span>
-            )}
+            <Plus className="h-3.5 w-3.5" /> 新增收入 / 支出
           </button>
-        )}
+
+          {!state.household.isSoloMode && (
+            <button
+              onClick={() => setSettlementModalOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-mist-200 bg-mist-50 px-3.5 py-2 text-xs font-extrabold text-charcoal-900 hover:bg-white dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
+            >
+              <Scale className="h-3.5 w-3.5" />
+              月底結算
+              {settlement.transferAmount > 0 && (
+                <span className="rounded-md bg-sage-100 px-1.5 py-0.5 text-[10px] text-sage-600 dark:bg-emerald-500/20 dark:text-emerald-300">
+                  <MoneyText amountTWD={settlement.transferAmount} />
+                </span>
+              )}
+            </button>
+          )}
+        </div>
       </div>
 
       {/* TAB 2: OSIDORI "支出分擔" VISUALIZATION (分担の可視化) */}
@@ -383,10 +429,15 @@ export const LedgerView: React.FC = () => {
           </div>
         </div>
       ) : ledgerTab === 'calendar' ? (
-        /* TAB 3: CALENDAR VIEW */
+        /* TAB 3: CLICKABLE CALENDAR VIEW */
         <div className="home-card rounded-[28px] p-5">
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-sm font-extrabold text-charcoal-900 dark:text-white">2026 / 12</h3>
+            <div>
+              <h3 className="text-sm font-extrabold text-charcoal-900 dark:text-white">
+                {selYear} 年 {selMonthNum} 月
+              </h3>
+              <p className="text-[11px] text-charcoal-500">點任一日期可直接補記那一天的收支</p>
+            </div>
             <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-sage-600 dark:text-emerald-400">
               <Star className="h-3 w-3 fill-sage-500 text-sage-500" /> 無消費日
             </span>
@@ -399,38 +450,41 @@ export const LedgerView: React.FC = () => {
           </div>
 
           <div className="mt-1 grid grid-cols-7 gap-1.5">
-            <div />
-            <div />
-            {calendarDays.map((d) => {
-              const noSpend = d.expense === 0 && d.day <= 15;
-              return (
-                <div
-                  key={d.day}
-                  className={`flex min-h-[68px] flex-col justify-between rounded-2xl border p-2 ${
-                    d.day === 1
-                      ? 'border-charcoal-800 bg-mist-100 dark:border-white dark:bg-charcoal-800'
-                      : 'border-mist-200/80 bg-mist-50/50 dark:border-charcoal-700 dark:bg-charcoal-800/40'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-charcoal-800 dark:text-slate-200">{d.day}</span>
-                    {noSpend && <Star className="h-3 w-3 fill-sage-500 text-sage-500" />}
-                  </div>
-                  <div className="space-y-0.5 text-[10px] font-bold">
-                    {d.income > 0 && (
-                      <div className="truncate text-sage-600 dark:text-emerald-400">
-                        +<MoneyText amountTWD={d.income} compact />
-                      </div>
-                    )}
-                    {d.expense > 0 && (
-                      <div className="truncate text-clay-500">
-                        -<MoneyText amountTWD={d.expense} compact />
-                      </div>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
+            {Array.from({ length: new Date(selYear, selMonthNum - 1, 1).getDay() }).map((_, i) => (
+              <div key={`pad_${i}`} />
+            ))}
+            {calendarDays
+              .slice(0, new Date(selYear, selMonthNum, 0).getDate())
+              .map((d) => {
+                const dateStr = `${selectedMonth}-${String(d.day).padStart(2, '0')}`;
+                const noSpend = d.expense === 0 && d.day <= new Date().getDate();
+                return (
+                  <button
+                    key={d.day}
+                    type="button"
+                    onClick={() => openQuickAdd('manual', dateStr)}
+                    title={`點此新增 ${dateStr} 的紀錄`}
+                    className="flex min-h-[66px] flex-col justify-between rounded-2xl border border-mist-200/80 bg-mist-50/50 p-2 text-left transition hover:border-charcoal-800 hover:bg-white dark:border-charcoal-700 dark:bg-charcoal-800/40 dark:hover:border-white"
+                  >
+                    <div className="flex w-full items-center justify-between">
+                      <span className="text-xs font-bold text-charcoal-800 dark:text-slate-200">{d.day}</span>
+                      {noSpend && <Star className="h-3 w-3 fill-sage-500 text-sage-500" />}
+                    </div>
+                    <div className="w-full space-y-0.5 text-[10px] font-bold">
+                      {d.income > 0 && (
+                        <div className="truncate text-sage-600 dark:text-emerald-400">
+                          +<MoneyText amountTWD={d.income} compact />
+                        </div>
+                      )}
+                      {d.expense > 0 && (
+                        <div className="truncate text-clay-500">
+                          -<MoneyText amountTWD={d.expense} compact />
+                        </div>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
           </div>
         </div>
       ) : (
@@ -472,8 +526,19 @@ export const LedgerView: React.FC = () => {
           </div>
 
           {grouped.length === 0 ? (
-            <div className="home-card rounded-[28px] p-12 text-center">
-              <div className="text-sm font-bold text-charcoal-900 dark:text-white">目前無紀錄</div>
+            <div className="home-card rounded-[28px] p-10 text-center">
+              <div className="text-sm font-extrabold text-charcoal-900 dark:text-white">
+                目前還沒有收支紀錄
+              </div>
+              <p className="mt-1 text-xs text-charcoal-500">
+                領到薪水、打工收入，或有一筆大開銷時，隨時點下方按鈕記下來！
+              </p>
+              <button
+                onClick={() => openQuickAdd('manual')}
+                className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-charcoal-900 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-charcoal-800 dark:bg-white dark:text-charcoal-900"
+              >
+                <Plus className="h-3.5 w-3.5" /> 新增第一筆收入 / 支出
+              </button>
             </div>
           ) : (
             <div className="space-y-3.5">
@@ -536,8 +601,8 @@ export const LedgerView: React.FC = () => {
                                 </div>
                               </div>
 
-                              <div className="flex items-center gap-2">
-                                {tx.scope === 'personal' && tx.type === 'expense' && (
+                              <div className="flex items-center gap-1.5">
+                                {!state.household.isSoloMode && tx.scope === 'personal' && tx.type === 'expense' && (
                                   <button
                                     onClick={() => promoteToShared(tx.id)}
                                     className="inline-flex items-center gap-0.5 rounded-lg border border-mist-300 bg-mist-100 px-2 py-1 text-[10px] font-bold text-charcoal-800 hover:bg-charcoal-900 hover:text-white dark:border-charcoal-600 dark:bg-charcoal-800 dark:text-slate-200"
@@ -558,13 +623,84 @@ export const LedgerView: React.FC = () => {
                                   />
                                 </div>
                                 <button
+                                  onClick={() => {
+                                    if (editingTxId === tx.id) {
+                                      setEditingTxId(null);
+                                    } else {
+                                      setEditingTxId(tx.id);
+                                      setEditMerchant(tx.merchant);
+                                      setEditAmount(String(tx.amount));
+                                      setEditDate(tx.date);
+                                      setEditCategoryId(tx.categoryId);
+                                    }
+                                  }}
+                                  title="編輯這筆紀錄"
+                                  className="rounded-lg p-1 text-charcoal-500 hover:bg-mist-100 hover:text-charcoal-900 dark:hover:bg-charcoal-800"
+                                >
+                                  <Pencil className="h-3.5 w-3.5" />
+                                </button>
+                                <button
                                   onClick={() => deleteTransaction(tx.id)}
+                                  title="刪除這筆紀錄"
                                   className="rounded-lg p-1 text-charcoal-500 hover:text-clay-500"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </button>
                               </div>
                             </div>
+
+                            {editingTxId === tx.id && (
+                              <form
+                                onSubmit={(e) => {
+                                  e.preventDefault();
+                                  const num = Number(editAmount) || 0;
+                                  if (num <= 0 || !editMerchant.trim()) return;
+                                  updateTransaction(tx.id, {
+                                    merchant: editMerchant.trim(),
+                                    amount: num,
+                                    date: editDate,
+                                    categoryId: editCategoryId,
+                                  });
+                                  setEditingTxId(null);
+                                }}
+                                className="mt-3 grid grid-cols-2 gap-2 rounded-2xl border border-mist-200 bg-mist-50 p-3 dark:border-charcoal-700 dark:bg-charcoal-800 sm:grid-cols-12"
+                              >
+                                <input
+                                  value={editMerchant}
+                                  onChange={(e) => setEditMerchant(e.target.value)}
+                                  placeholder="項目名稱"
+                                  className="col-span-2 rounded-xl border border-mist-200 bg-white px-2.5 py-1.5 text-xs font-bold text-charcoal-900 dark:border-charcoal-600 dark:bg-charcoal-900 dark:text-white sm:col-span-4"
+                                />
+                                <input
+                                  type="number"
+                                  value={editAmount}
+                                  onChange={(e) => setEditAmount(e.target.value)}
+                                  placeholder="金額"
+                                  className="rounded-xl border border-mist-200 bg-white px-2.5 py-1.5 text-xs font-extrabold tabular-nums text-charcoal-900 dark:border-charcoal-600 dark:bg-charcoal-900 dark:text-white sm:col-span-2"
+                                />
+                                <input
+                                  type="date"
+                                  value={editDate}
+                                  onChange={(e) => setEditDate(e.target.value)}
+                                  className="rounded-xl border border-mist-200 bg-white px-2 py-1.5 text-xs text-charcoal-900 dark:border-charcoal-600 dark:bg-charcoal-900 dark:text-white sm:col-span-3"
+                                />
+                                <div className="col-span-2 flex gap-1.5 sm:col-span-3">
+                                  <button
+                                    type="submit"
+                                    className="inline-flex flex-1 items-center justify-center gap-1 rounded-xl bg-charcoal-900 px-3 py-1.5 text-xs font-extrabold text-white dark:bg-white dark:text-charcoal-900"
+                                  >
+                                    <Check className="h-3.5 w-3.5" /> 儲存
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setEditingTxId(null)}
+                                    className="rounded-xl border border-mist-300 bg-white px-2.5 py-1.5 text-xs font-bold text-charcoal-600 dark:border-charcoal-600 dark:bg-charcoal-900 dark:text-slate-300"
+                                  >
+                                    取消
+                                  </button>
+                                </div>
+                              </form>
+                            )}
 
                             {isExpanded && (
                               <div className="mt-3 rounded-2xl border border-mist-200 bg-mist-50 p-3 dark:border-charcoal-700 dark:bg-charcoal-800 animate-fade-in">

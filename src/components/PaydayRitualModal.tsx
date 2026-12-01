@@ -18,9 +18,11 @@ export const PaydayRitualModal: React.FC = () => {
   useEffect(() => {
     if (paydayModalOpen) {
       setToGoalId(visibleGoals[0]?.id ?? '');
-      setToSharedPoolAmount(state.activeView === 'personal' ? 0 : 18000);
+      setToSharedPoolAmount(
+        state.household.isSoloMode || state.activeView === 'personal' ? 0 : 18000
+      );
     }
-  }, [paydayModalOpen, state.activeView]);
+  }, [paydayModalOpen, state.activeView, state.household.isSoloMode]);
 
   if (!paydayModalOpen) return null;
 
@@ -111,17 +113,19 @@ export const PaydayRitualModal: React.FC = () => {
             </div>
           </div>
 
-          <div>
-            <label className="block text-[11px] font-bold text-charcoal-500">
-              3. 投入「我們家共同生活蓄水池」（單人使用填 0）
-            </label>
-            <input
-              type="number"
-              value={toSharedPoolAmount}
-              onChange={(e) => setToSharedPoolAmount(Math.max(0, Number(e.target.value) || 0))}
-              className="mt-1 w-full rounded-xl border border-mist-200 bg-mist-50 px-3.5 py-2 text-sm font-extrabold tabular-nums text-charcoal-900 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
-            />
-          </div>
+          {!state.household.isSoloMode && (
+            <div>
+              <label className="block text-[11px] font-bold text-charcoal-500">
+                3. 撥進「我們家共用帳戶」（不撥可填 0）
+              </label>
+              <input
+                type="number"
+                value={toSharedPoolAmount}
+                onChange={(e) => setToSharedPoolAmount(Math.max(0, Number(e.target.value) || 0))}
+                className="mt-1 w-full rounded-xl border border-mist-200 bg-mist-50 px-3.5 py-2 text-sm font-extrabold tabular-nums text-charcoal-900 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
+              />
+            </div>
+          )}
 
           {/* Healing Pay-Yourself-First Summary */}
           <div className="rounded-2xl bg-sage-100/80 p-4 text-center dark:bg-emerald-500/15">

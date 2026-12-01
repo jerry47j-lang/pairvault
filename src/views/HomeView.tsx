@@ -2,9 +2,12 @@ import React, { useMemo } from 'react';
 import type { EChartsOption } from 'echarts';
 import {
   Award,
+  ChevronLeft,
   ChevronRight,
   PiggyBank,
+  Plus,
   Sparkles,
+  Trash2,
   Wallet,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -76,16 +79,21 @@ const StepHeader: React.FC<{
 export const HomeView: React.FC = () => {
   const {
     state,
+    selectedMonth,
+    shiftSelectedMonth,
     setActiveTab,
     setPaydayModalOpen,
     setCheckInModalOpen,
     setCompletingGoalId,
     setDepositingGoalId,
+    setRecurringModalOpen,
+    deleteRecurring,
     contributeGoal,
   } = useApp();
 
   const { activeView, activeUserId, partners, categories, darkMode } = state;
   const isPersonal = activeView === 'personal';
+  const [selYear, selMonthNum] = selectedMonth.split('-').map(Number);
 
   const nw = calculateNetWorthMetrics(
     state.accounts,
@@ -94,7 +102,9 @@ export const HomeView: React.FC = () => {
     activeUserId,
     false
   );
-  const visibleTxs = filterBySpace(state.transactions, activeView, activeUserId);
+  const visibleTxs = filterBySpace(state.transactions, activeView, activeUserId).filter((tx) =>
+    tx.date.startsWith(selectedMonth)
+  );
   const visibleGoals = filterBySpace(state.goals, activeView, activeUserId);
   const visibleAchieved = state.achievedGoals.filter((g) =>
     isPersonal ? g.scope === 'personal' : g.scope === 'shared'
@@ -269,6 +279,33 @@ export const HomeView: React.FC = () => {
         />
 
         <div className="home-card rounded-[28px] p-5 sm:p-6">
+          <div className="mb-3 flex items-center justify-between">
+            <div className="inline-flex items-center gap-1 rounded-xl bg-mist-100 p-1 dark:bg-charcoal-800">
+              <button
+                type="button"
+                onClick={() => shiftSelectedMonth(-1)}
+                aria-label="上個月"
+                className="rounded-lg p-1 text-charcoal-600 hover:bg-white dark:text-slate-300 dark:hover:bg-charcoal-700"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+              </button>
+              <span className="min-w-[80px] text-center text-[11px] font-extrabold tabular-nums text-charcoal-900 dark:text-white">
+                {selYear} 年 {selMonthNum} 月
+              </span>
+              <button
+                type="button"
+                onClick={() => shiftSelectedMonth(1)}
+                aria-label="下個月"
+                className="rounded-lg p-1 text-charcoal-600 hover:bg-white dark:text-slate-300 dark:hover:bg-charcoal-700"
+              >
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            <span className="text-[11px] font-semibold text-charcoal-500">
+              共 {visibleTxs.length} 筆紀錄
+            </span>
+          </div>
+
           <div className="grid grid-cols-1 items-center gap-5 sm:grid-cols-12">
             <div className="mx-auto w-32 sm:col-span-4 sm:mx-0">
               <EChartBox option={donutOption} height={128} />
@@ -480,24 +517,39 @@ export const HomeView: React.FC = () => {
         )}
       </section>
 
-      {/* STEP 04: UPCOMING FIXED BILLS */}
-      {upcomingRecurring.length > 0 && (
-        <section>
-          <StepHeader
-            step="04"
-            title="接下來要繳的固定帳單"
-            subtitle="提前提醒，不怕月底突然被扣款嚇到"
-            tip="記錄房租、電信費、Netflix、Spotify 等每個月會固定扣款的項目，快到扣款日時在這裡先提醒你。"
-            action={
+      {/* STEP 04: UPCOMING FIXED BILLS (Always accessible with + 新增固定帳單!) */}
+      <section>
+        <StepHeader
+          step="04"
+          title="接下來要繳的固定帳單"
+          subtitle="提前提醒，不怕月底突然被扣款嚇到"
+          tip="記錄房租、電信費、Netflix、Spotify 等每個月會固定扣款的項目，快到扣款日時在這裡先提醒你。"
+          action={
+            <button
+              onClick={() => setRecurringModalOpen(true)}
+              className="inline-flex items-center gap-1 rounded-xl border border-mist-200 bg-white px-2.5 py-1 text-xs font-bold text-charcoal-800 hover:border-charcoal-900 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
+            >
+              <Plus className="h-3.5 w-3.5" /> 新增帳單
+            </button>
+          }
+        />
+        <div className="home-card rounded-[26px] p-5">
+          {upcomingRecurring.length === 0 ? (
+            <div className="py-3 text-center">
+              <div className="text-xs font-bold text-charcoal-800 dark:text-slate-200">
+                還沒設定任何固定帳單
+              </div>
+              <p className="mt-0.5 text-[11px] text-charcoal-500">
+                把房租、手機費、Netflix 或 Spotify 加進來，每月扣款前就能一眼看到！
+              </p>
               <button
-                onClick={() => setActiveTab('ledger')}
-                className="inline-flex items-center gap-0.5 text-xs font-semibold text-charcoal-500 hover:text-charcoal-900 dark:text-slate-400"
+                onClick={() => setRecurringModalOpen(true)}
+                className="mt-3 inline-flex items-center gap-1 rounded-xl border border-mist-300 bg-mist-50 px-3.5 py-2 text-xs font-extrabold text-charcoal-900 hover:bg-white dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
               >
-                帳本明細 <ChevronRight className="h-3.5 w-3.5" />
+                <Plus className="h-3.5 w-3.5" /> 新增第一筆固定帳單
               </button>
-            }
-          />
-          <div className="home-card rounded-[26px] p-5">
+            </div>
+          ) : (
             <div className="space-y-2.5">
               {upcomingRecurring.map((r) => (
                 <div
@@ -515,16 +567,25 @@ export const HomeView: React.FC = () => {
                       </div>
                     </div>
                   </div>
-                  <MoneyText
-                    amountTWD={toTWD(r.amount, r.currency)}
-                    className="text-xs font-extrabold text-charcoal-900 dark:text-white"
-                  />
+                  <div className="flex items-center gap-2">
+                    <MoneyText
+                      amountTWD={toTWD(r.amount, r.currency)}
+                      className="text-xs font-extrabold text-charcoal-900 dark:text-white"
+                    />
+                    <button
+                      onClick={() => deleteRecurring(r.id)}
+                      title="移除固定帳單"
+                      className="rounded-lg p-1 text-charcoal-400 hover:text-clay-500"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
-          </div>
-        </section>
-      )}
+          )}
+        </div>
+      </section>
     </div>
   );
 };

@@ -28,8 +28,15 @@ interface SpeechRecognitionLike {
 }
 
 export const QuickAddModal: React.FC = () => {
-  const { state, quickAddOpen, quickAddInitialMode, closeQuickAdd, addTransaction, showToast } =
-    useApp();
+  const {
+    state,
+    quickAddOpen,
+    quickAddInitialMode,
+    quickAddPresetDate,
+    closeQuickAdd,
+    addTransaction,
+    showToast,
+  } = useApp();
 
   const [inputMode, setInputMode] = useState<'manual' | 'receipt' | 'voice'>('manual');
   const [scope, setScope] = useState<SpaceScope>('shared');
@@ -61,8 +68,11 @@ export const QuickAddModal: React.FC = () => {
   useEffect(() => {
     if (quickAddOpen) {
       setInputMode(quickAddInitialMode);
-      setScope(state.activeView === 'personal' ? 'personal' : 'shared');
+      setScope(
+        state.household.isSoloMode || state.activeView === 'personal' ? 'personal' : 'shared'
+      );
       setPaidBy(state.activeUserId);
+      setDate(quickAddPresetDate ?? new Date().toISOString().slice(0, 10));
       setCurrency(state.household.primaryCurrency);
       setExpr('');
       setMerchant('');
