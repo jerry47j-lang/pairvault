@@ -1,0 +1,123 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --ark-bg: #f6f4ef;
+    --ark-aura: radial-gradient(60% 45% at 50% 0%, rgba(235, 185, 73, 0.16), transparent 70%);
+  }
+
+  .dark {
+    --ark-bg: #060911;
+    --ark-aura: radial-gradient(65% 42% at 50% -5%, rgba(235, 185, 73, 0.16), transparent 68%);
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--ark-bg);
+    background-image: var(--ark-aura);
+    background-attachment: fixed;
+    color: #0f172a;
+    transition: background-color 280ms ease, color 200ms ease;
+    overscroll-behavior-y: none;
+  }
+
+  .dark body {
+    color: #f8fafc;
+  }
+}
+
+/* Spatial Aura Themes — Instantly feel which vault you are inside */
+.theme-personal {
+  --ark-aura: radial-gradient(65% 42% at 50% -5%, rgba(99, 102, 241, 0.16), transparent 70%);
+}
+.dark .theme-personal {
+  --ark-bg: #060814;
+  --ark-aura: radial-gradient(70% 46% at 50% -6%, rgba(99, 102, 241, 0.22), transparent 70%);
+}
+
+.theme-shared {
+  --ark-aura: radial-gradient(65% 42% at 50% -5%, rgba(235, 185, 73, 0.18), transparent 70%);
+}
+.dark .theme-shared {
+  --ark-bg: #070910;
+  --ark-aura: radial-gradient(70% 46% at 50% -6%, rgba(235, 185, 73, 0.19), transparent 70%);
+}
+
+.theme-combined {
+  --ark-aura: radial-gradient(65% 42% at 50% -5%, rgba(16, 185, 129, 0.15), transparent 70%);
+}
+.dark .theme-combined {
+  --ark-bg: #050c0c;
+  --ark-aura: radial-gradient(70% 46% at 50% -6%, rgba(16, 185, 129, 0.2), transparent 70%);
+}
+
+/* Signature Ark Luxury Glass Surface */
+.ark-glass {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.dark .ark-glass {
+  background: linear-gradient(180deg, rgba(20, 27, 45, 0.82) 0%, rgba(12, 17, 30, 0.88) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  box-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.7), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Signature Black-Gold Metal Card */
+.ark-black-card {
+  background: linear-gradient(135deg, #131b2e 0%, #0b101d 52%, #191512 100%);
+  border: 1px solid rgba(235, 185, 73, 0.26);
+  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.75), inset 0 1px 0 0 rgba(247, 210, 117, 0.24);
+}
+
+.ark-gold-text {
+  background: linear-gradient(135deg, #fde6a8 0%, #ebb949 55%, #d4a033 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ark-gold-btn {
+  background: linear-gradient(135deg, #f7d275 0%, #ebb949 50%, #c99226 100%);
+  color: #0b101d;
+  box-shadow: 0 10px 28px -8px rgba(235, 185, 73, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.ark-gold-btn:hover {
+  filter: brightness(1.06);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.privacy-blur {
+  filter: blur(8px);
+  user-select: none;
+  transition: filter 180ms ease;
+}
+
+.privacy-clear {
+  filter: blur(0px);
+  transition: filter 180ms ease;
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 9999px;
+}
+
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}

@@ -1,0 +1,7 @@
+services:
+  pairvault:
+    build: .
+    container_name: pairvault
+    ports:
+      - "8080:80"
+    restart: unless-stopped
