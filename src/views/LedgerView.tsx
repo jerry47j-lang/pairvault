@@ -26,6 +26,7 @@ export const LedgerView: React.FC = () => {
     toggleReaction,
     addComment,
     setSettlementModalOpen,
+    setCheckInModalOpen,
   } = useApp();
 
   // OsidOri Screen 3 signature 3-tab monthly ledger: 收支明細 | 支出分擔 | 收支日曆
@@ -174,6 +175,19 @@ export const LedgerView: React.FC = () => {
 
   return (
     <div className="space-y-4 animate-fade-in">
+      {/* 80/20 Anti-OCD Gentle Banner */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-sage-100/70 px-4 py-2.5 text-xs dark:bg-emerald-500/15">
+        <span className="font-semibold text-charcoal-800 dark:text-slate-200">
+          🌿 <strong>80/20 輕鬆記</strong>：小錢不用記，超過 $1,000 或家裡共同開銷再隨手記就好
+        </span>
+        <button
+          onClick={() => setCheckInModalOpen(true)}
+          className="font-extrabold text-sage-600 underline hover:opacity-80 dark:text-emerald-300"
+        >
+          月底 30 秒對齊餘額 →
+        </button>
+      </div>
+
       {/* OsidOri 3-Tab Sub-Navigation: 收支明細 | 支出分擔 | 收支日曆 */}
       <div className="home-card flex flex-wrap items-center justify-between gap-3 rounded-[26px] p-3">
         <div className="flex flex-1 rounded-2xl bg-mist-100 p-1 dark:bg-charcoal-800 sm:flex-none">

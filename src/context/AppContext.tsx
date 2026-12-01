@@ -13,10 +13,14 @@ import {
   SpaceView,
   Transaction,
 } from '../types/finance';
-import { createCleanStarterState, createDemoState } from '../data/demoData';
+import {
+  createCleanStarterState,
+  createDemoState,
+  createZeroStartState,
+} from '../data/demoData';
 import { calculateSettlement, toTWD } from '../utils/financeEngine';
 
-const STORAGE_KEY = 'pairvault_calm_v4';
+const STORAGE_KEY = 'pairvault_calm_v6';
 
 export interface ToastMessage {
   id: string;
@@ -38,12 +42,19 @@ interface AppContextValue {
   setSettlementModalOpen: (open: boolean) => void;
   tourOpen: boolean;
   setTourOpen: (open: boolean) => void;
+  paydayModalOpen: boolean;
+  setPaydayModalOpen: (open: boolean) => void;
+  checkInModalOpen: boolean;
+  setCheckInModalOpen: (open: boolean) => void;
+  completingGoalId: string | null;
+  setCompletingGoalId: (id: string | null) => void;
   toast: ToastMessage | null;
   showToast: (text: string, undoAction?: () => void) => void;
 
-  // Core Actions
+  // Core Navigation & Profile
   setActiveView: (view: SpaceView) => void;
   setActiveUserId: (id: PartnerId) => void;
+  updatePartnerName: (id: PartnerId, name: string) => void;
   togglePrivacyBlur: () => void;
   toggleDarkMode: () => void;
   completeOnboardingDemo: () => void;
@@ -52,12 +63,34 @@ interface AppContextValue {
     myName: string;
     partnerName: string;
     currency: CurrencyCode;
-    sharedBudget: number;
+    startingBalance: number;
+    monthlySaveTarget: number;
     goalName: string;
     goalTarget: number;
-    splitMeRatio: number;
+    goalCover: string;
+    isSolo: boolean;
   }) => void;
   resetToDemo: () => void;
+  startFromZero: () => void;
+
+  // Anti-OCD Wealth Growth Superpowers
+  runPaydayRitual: (params: {
+    salary: number;
+    toGoalId: string;
+    toGoalAmount: number;
+    toSharedPoolAmount: number;
+  }) => void;
+  updateAccountBalance: (
+    accountId: string,
+    newBalance: number,
+    reconcileAsDailyJoy: boolean
+  ) => void;
+  deleteAccount: (accountId: string) => void;
+  completeGoal: (
+    goalId: string,
+    outcome: 'realized' | 'converted_to_asset',
+    memoryNote: string
+  ) => void;
 
   // Transactions
   addTransaction: (tx: Omit<Transaction, 'id' | 'createdAt' | 'reactions' | 'comments'>) => void;
@@ -79,7 +112,7 @@ interface AppContextValue {
   addAccount: (a: Omit<Account, 'id' | 'lastUpdated'>) => void;
   addRecurring: (r: Omit<RecurringItem, 'id'>) => void;
 
-  // Settings & Notifications
+  // Settings & Backup
   updateHousehold: (patch: Partial<AppState['household']>) => void;
   updateAiSettings: (patch: Partial<AISettings>) => void;
   togglePartnerNetWorthShare: () => void;
@@ -96,44 +129,50 @@ function loadInitialState(): AppState {
     if (raw) {
       const parsed = JSON.parse(raw) as AppState;
       if (parsed && parsed.partners && parsed.household && Array.isArray(parsed.transactions)) {
-        return parsed;
+        return {
+          ...parsed,
+          achievedGoals: Array.isArray(parsed.achievedGoals) ? parsed.achievedGoals : [],
+          checkInCount: typeof parsed.checkInCount === 'number' ? parsed.checkInCount : 0,
+        };
       }
     }
   } catch {
-    // Ignore corrupted storage
+    // ignore
   }
-  return createDemoState();
+  // NEW IN V6: Every new user starts cleanly from 0 with their own local save!
+  return createZeroStartState();
 }
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, setState] = useState<AppState>(loadInitialState);
   const [activeTab, setActiveTabRaw] = useState<NavTab>('home');
-  const setActiveTab = useCallback((tab: NavTab) => {
-    setActiveTabRaw(tab);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [quickAddInitialMode, setQuickAddInitialMode] = useState<'manual' | 'receipt' | 'voice'>('manual');
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [settlementModalOpen, setSettlementModalOpen] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
+  const [paydayModalOpen, setPaydayModalOpen] = useState(false);
+  const [checkInModalOpen, setCheckInModalOpen] = useState(false);
+  const [completingGoalId, setCompletingGoalId] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
-  // Persist to LocalStorage (Local-First)
+  const setActiveTab = useCallback((tab: NavTab) => {
+    setActiveTabRaw(tab);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
-      // quota exceeded fallback
+      // ignore quota errors
     }
   }, [state]);
 
-  // Sync Dark Mode class & Spatial Theme class on <html>
   useEffect(() => {
     const root = document.documentElement;
     if (state.darkMode) root.classList.add('dark');
     else root.classList.remove('dark');
-
     root.classList.remove('theme-personal', 'theme-shared', 'theme-combined');
     root.classList.add(`theme-${state.activeView}`);
   }, [state.darkMode, state.activeView]);
@@ -146,19 +185,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }, 5200);
   }, []);
 
-  // Keyboard shortcuts (1/2/3 switch spaces, N quick add, H privacy blur)
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-
       if (e.key === '1') setState((s) => ({ ...s, activeView: 'personal' }));
       if (e.key === '2') setState((s) => ({ ...s, activeView: 'shared' }));
-      if (e.key === '3') setState((s) => ({ ...s, activeView: 'combined' }));
-      if (e.key.toLowerCase() === 'h') {
-        setState((s) => ({ ...s, privacyBlur: !s.privacyBlur }));
-      }
+      if (e.key.toLowerCase() === 'h') setState((s) => ({ ...s, privacyBlur: !s.privacyBlur }));
       if (e.key.toLowerCase() === 'n') {
         e.preventDefault();
         setQuickAddInitialMode('manual');
@@ -173,56 +207,253 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setQuickAddInitialMode(mode);
     setQuickAddOpen(true);
   };
-
   const closeQuickAdd = () => setQuickAddOpen(false);
-
   const setActiveView = (view: SpaceView) => setState((s) => ({ ...s, activeView: view }));
 
   const setActiveUserId = (id: PartnerId) => {
     setState((s) => ({ ...s, activeUserId: id }));
-    showToast(`已切換身分為 ${state.partners[id].avatar} ${state.partners[id].name}（私密空間已自動隔離）`);
+    showToast(`已切換為 ${state.partners[id].name} 的視角`);
   };
 
-  const togglePrivacyBlur = () =>
-    setState((s) => ({ ...s, privacyBlur: !s.privacyBlur }));
+  const updatePartnerName = (id: PartnerId, name: string) => {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    setState((prev) => ({
+      ...prev,
+      partners: {
+        ...prev.partners,
+        [id]: {
+          ...prev.partners[id],
+          name: trimmed,
+          avatar: trimmed.slice(-1),
+        },
+      },
+    }));
+  };
 
-  const toggleDarkMode = () =>
-    setState((s) => ({ ...s, darkMode: !s.darkMode }));
+  const togglePrivacyBlur = () => setState((s) => ({ ...s, privacyBlur: !s.privacyBlur }));
+  const toggleDarkMode = () => setState((s) => ({ ...s, darkMode: !s.darkMode }));
 
   const completeOnboardingDemo = () => {
-    setState((s) => ({ ...s, hasCompletedOnboarding: true, isDemoMode: true }));
-    setTourOpen(true);
+    const demo = createDemoState();
+    demo.hasCompletedOnboarding = true;
+    setState(demo);
+    showToast('🌿 已載入完整範例空間，隨時可到設定頁改名或歸零自建');
   };
 
-  const completeOnboardingCustom = (params: {
-    householdName: string;
-    myName: string;
-    partnerName: string;
-    currency: CurrencyCode;
-    sharedBudget: number;
-    goalName: string;
-    goalTarget: number;
-    splitMeRatio: number;
-  }) => {
+  const completeOnboardingCustom: AppContextValue['completeOnboardingCustom'] = (params) => {
     const next = createCleanStarterState(
       params.householdName,
       params.myName,
       params.partnerName,
       params.currency,
-      params.sharedBudget,
+      params.startingBalance,
+      params.monthlySaveTarget,
       params.goalName,
       params.goalTarget,
-      params.splitMeRatio
+      params.goalCover,
+      params.isSolo
     );
     setState(next);
-    showToast('🎉 你的專屬雙境空間已建立（100% 本機隱私模式）');
+    showToast('✨ 專屬質感理財空間已建立並自動存檔於本機！');
   };
 
   const resetToDemo = () => {
     const demo = createDemoState();
     demo.hasCompletedOnboarding = true;
     setState(demo);
-    showToast('已重置為完整 Demo 伴侶資料');
+    showToast('已載入範例資料（可隨時切回從零開始）');
+  };
+
+  const startFromZero = () => {
+    setState(createZeroStartState());
+    showToast('已清空為從零開始模式');
+  };
+
+  // Anti-OCD Superpower #1: Payday First-Save Ritual
+  const runPaydayRitual: AppContextValue['runPaydayRitual'] = ({
+    salary,
+    toGoalId,
+    toGoalAmount,
+    toSharedPoolAmount,
+  }) => {
+    if (salary <= 0) return;
+    const today = new Date().toISOString().slice(0, 10);
+    const leftToSpend = Math.max(0, salary - toGoalAmount - toSharedPoolAmount);
+
+    setState((prev) => {
+      const myPersonalAcc = prev.accounts.find(
+        (a) => a.scope === 'personal' && a.ownerId === prev.activeUserId
+      );
+      const sharedPoolAcc = prev.accounts.find((a) => a.scope === 'shared');
+
+      const updatedAccounts = prev.accounts.map((acc) => {
+        if (acc.id === myPersonalAcc?.id) {
+          return { ...acc, balance: acc.balance + leftToSpend, lastUpdated: today };
+        }
+        if (acc.id === sharedPoolAcc?.id && toSharedPoolAmount > 0) {
+          return { ...acc, balance: acc.balance + toSharedPoolAmount, lastUpdated: today };
+        }
+        return acc;
+      });
+
+      const updatedGoals = prev.goals.map((g) => {
+        if (g.id !== toGoalId || toGoalAmount <= 0) return g;
+        const isMe = prev.activeUserId === 'me';
+        return {
+          ...g,
+          currentAmount: g.currentAmount + toGoalAmount,
+          meContributed: g.meContributed + (isMe ? toGoalAmount : 0),
+          partnerContributed: g.partnerContributed + (!isMe ? toGoalAmount : 0),
+        };
+      });
+
+      const incomeTx: Transaction = {
+        id: `tx_payday_${Date.now()}`,
+        ownerId: prev.activeUserId,
+        paidBy: prev.activeUserId,
+        accountId: myPersonalAcc?.id ?? prev.accounts[0]?.id ?? 'acc_me_zero',
+        scope: prev.activeView === 'shared' ? 'shared' : 'personal',
+        type: 'income',
+        amount: salary,
+        currency: prev.household.primaryCurrency,
+        exchangeRateSnapshot: 1,
+        categoryId: 'salary',
+        date: today,
+        merchant: '發薪先存分配',
+        note: `先存目標 $${toGoalAmount.toLocaleString()} · 共同池 $${toSharedPoolAmount.toLocaleString()} · 自由花 $${leftToSpend.toLocaleString()}`,
+        reactions: [],
+        comments: [],
+        createdAt: new Date().toISOString(),
+      };
+
+      return {
+        ...prev,
+        accounts: updatedAccounts,
+        goals: updatedGoals,
+        transactions: [incomeTx, ...prev.transactions],
+      };
+    });
+
+    setPaydayModalOpen(false);
+    showToast(`🎉 發薪先存完成！剩下的 NT$${leftToSpend.toLocaleString()} 安心花、不用記帳`);
+  };
+
+  // Anti-OCD Superpower #2: 30-Second Balance Check-in + "一鍵隨它去（日常小確幸對齊）"
+  const updateAccountBalance: AppContextValue['updateAccountBalance'] = (
+    accountId,
+    newBalance,
+    reconcileAsDailyJoy
+  ) => {
+    const today = new Date().toISOString().slice(0, 10);
+    const targetAcc = state.accounts.find((a) => a.id === accountId);
+    if (!targetAcc) return;
+    const diff = newBalance - targetAcc.balance;
+
+    setState((prev) => {
+      const updatedAccounts = prev.accounts.map((a) =>
+        a.id === accountId ? { ...a, balance: newBalance, lastUpdated: today } : a
+      );
+
+      let nextTxs = prev.transactions;
+      if (reconcileAsDailyJoy && diff !== 0) {
+        const joyTx: Transaction = {
+          id: `tx_reconcile_${Date.now()}`,
+          ownerId: prev.activeUserId,
+          paidBy: prev.activeUserId,
+          accountId,
+          scope: targetAcc.scope,
+          type: diff < 0 ? 'expense' : 'income',
+          amount: Math.abs(diff),
+          currency: targetAcc.currency,
+          exchangeRateSnapshot: 1,
+          categoryId: diff < 0 ? 'food' : 'freelance',
+          date: today,
+          merchant: diff < 0 ? '日常小確幸（餘額自動對齊）' : '餘額盤點增加',
+          note: '月底 30 秒輕鬆校準，免找發票',
+          isSettled: true,
+          reactions: [],
+          comments: [],
+          createdAt: new Date().toISOString(),
+        };
+        nextTxs = [joyTx, ...prev.transactions];
+      }
+
+      return {
+        ...prev,
+        accounts: updatedAccounts,
+        transactions: nextTxs,
+        checkInCount: prev.checkInCount + 1,
+      };
+    });
+
+    showToast(
+      diff === 0
+        ? `✅ 「${targetAcc.name}」餘額完全吻合`
+        : reconcileAsDailyJoy
+        ? `✨ 已溫柔對齊「${targetAcc.name}」（差額已自動歸類，免找發票）`
+        : `✅ 已更新「${targetAcc.name}」最新餘額`
+    );
+  };
+
+  const deleteAccount = (accountId: string) => {
+    setState((prev) => ({
+      ...prev,
+      accounts: prev.accounts.filter((a) => a.id !== accountId),
+    }));
+    showToast('已移除該帳戶');
+  };
+
+  // Anti-OCD Superpower #3: 100% Dream Goal Lifecycle (Realized Memory Wall OR Convert to Asset!)
+  const completeGoal: AppContextValue['completeGoal'] = (goalId, outcome, memoryNote) => {
+    const goal = state.goals.find((g) => g.id === goalId);
+    if (!goal) return;
+    const today = new Date().toISOString().slice(0, 10);
+
+    setState((prev) => {
+      const achieved = {
+        id: `ag_${Date.now()}`,
+        scope: goal.scope,
+        name: goal.name,
+        amount: goal.currentAmount,
+        achievedDate: today,
+        coverImage: goal.coverImage || './goal-kyoto.jpg',
+        memoryNote: memoryNote.trim() || '一步步穩健累積，終於一起實現了這個夢想！',
+        outcome,
+      };
+
+      const nextAccounts =
+        outcome === 'converted_to_asset'
+          ? [
+              ...prev.accounts,
+              {
+                id: `acc_goal_${Date.now()}`,
+                ownerId: prev.activeUserId,
+                scope: goal.scope,
+                type: 'bank' as const,
+                name: `${goal.name}（已轉資產）`,
+                institution: '達標轉存資產',
+                currency: prev.household.primaryCurrency,
+                balance: goal.currentAmount,
+                lastUpdated: today,
+              },
+            ]
+          : prev.accounts;
+
+      return {
+        ...prev,
+        goals: prev.goals.filter((g) => g.id !== goalId),
+        achievedGoals: [achieved, ...prev.achievedGoals],
+        accounts: nextAccounts,
+      };
+    });
+
+    setCompletingGoalId(null);
+    showToast(
+      outcome === 'realized'
+        ? `🎉 太棒了！「${goal.name}」已收入夢想回憶牆`
+        : `📈 「${goal.name}」已正式轉為長期資產繼續滾雪球！`
+    );
   };
 
   const addTransaction: AppContextValue['addTransaction'] = (txInput) => {
@@ -233,7 +464,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       comments: [],
       createdAt: new Date().toISOString(),
     };
-
     setState((prev) => {
       const updatedAccounts = prev.accounts.map((acc) => {
         if (acc.id !== newTx.accountId) return acc;
@@ -246,16 +476,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         transactions: [newTx, ...prev.transactions],
       };
     });
-
-    showToast(
-      `已記錄 ${newTx.scope === 'shared' ? '💑 共享' : '🔒 私密'}：${newTx.merchant}`,
-      () => {
-        setState((prev) => ({
-          ...prev,
-          transactions: prev.transactions.filter((t) => t.id !== newTx.id),
-        }));
-      }
-    );
+    showToast(`已記下：${newTx.merchant}`, () => {
+      setState((prev) => ({
+        ...prev,
+        transactions: prev.transactions.filter((t) => t.id !== newTx.id),
+      }));
+    });
   };
 
   const deleteTransaction = (id: string) => {
@@ -277,7 +503,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const ratio = splitRatioMe ?? state.household.defaultSplitMeRatio;
     const prevTx = state.transactions.find((t) => t.id === id);
     if (!prevTx) return;
-
     setState((prev) => ({
       ...prev,
       transactions: prev.transactions.map((t) =>
@@ -293,8 +518,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           : t
       ),
     }));
-
-    showToast(`↗ 已將「${prevTx.merchant}」轉拋到共享空間並計入拆帳！`, () => {
+    showToast(`↗ 已將「${prevTx.merchant}」轉到我們家`, () => {
       setState((prev) => ({
         ...prev,
         transactions: prev.transactions.map((t) => (t.id === id ? prevTx : t)),
@@ -307,9 +531,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       ...prev,
       transactions: prev.transactions.map((tx) => {
         if (tx.id !== txId) return tx;
-        const exists = tx.reactions.some(
-          (r) => r.userId === prev.activeUserId && r.emoji === emoji
-        );
+        const exists = tx.reactions.some((r) => r.userId === prev.activeUserId && r.emoji === emoji);
         const reactions = exists
           ? tx.reactions.filter((r) => !(r.userId === prev.activeUserId && r.emoji === emoji))
           : [...tx.reactions, { userId: prev.activeUserId, emoji }];
@@ -346,24 +568,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       showToast(`沒有新增紀錄（已自動略過 ${skippedCount} 筆重複資料）`);
       return;
     }
-    setState((prev) => ({
-      ...prev,
-      transactions: [...txs, ...prev.transactions],
-    }));
-    showToast(`✅ 成功匯入 ${txs.length} 筆交易（自動去重 ${skippedCount} 筆）`);
+    setState((prev) => ({ ...prev, transactions: [...txs, ...prev.transactions] }));
+    showToast(`✅ 成功匯入 ${txs.length} 筆（去重 ${skippedCount} 筆）`);
   };
 
   const settleCurrentMonth = () => {
     const summary = calculateSettlement(state.transactions);
     if (summary.unsettledTxs.length === 0) {
-      showToast('目前所有共同帳單都已結清囉 ✨');
+      showToast('目前共同帳單都已清零');
       return;
     }
-
     const batchId = `set_${Date.now()}`;
     const txIds = summary.unsettledTxs.map((t) => t.id);
     const today = new Date().toISOString().slice(0, 10);
-
     setState((prev) => ({
       ...prev,
       transactions: prev.transactions.map((tx) =>
@@ -378,14 +595,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           toUser: summary.toUser,
           amount: summary.transferAmount,
           txIds,
-          note: `共結清 ${txIds.length} 筆共同消費（不重複計入支出）`,
+          note: `共結清 ${txIds.length} 筆共同消費`,
         },
         ...prev.settlements,
       ],
     }));
-
     setSettlementModalOpen(false);
-    showToast('🎉 本月共同帳單已結清歸零！', () => undoLastSettlement(batchId));
+    showToast('✨ 本月共同帳單已結清', () => undoLastSettlement(batchId));
   };
 
   const undoLastSettlement = (settlementId: string) => {
@@ -395,65 +611,70 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return {
         ...prev,
         transactions: prev.transactions.map((tx) =>
-          target.txIds.includes(tx.id)
-            ? { ...tx, isSettled: false, settlementBatchId: undefined }
-            : tx
+          target.txIds.includes(tx.id) ? { ...tx, isSettled: false, settlementBatchId: undefined } : tx
         ),
         settlements: prev.settlements.filter((s) => s.id !== settlementId),
       };
     });
-    showToast('已撤銷結算，該批交易恢復為待結算狀態');
+    showToast('已撤銷結算');
   };
 
   const addHolding: AppContextValue['addHolding'] = (h) => {
-    const item: Holding = { ...h, id: `h_${Date.now()}` };
-    setState((prev) => ({ ...prev, holdings: [item, ...prev.holdings] }));
-    showToast(`📈 已加入免綁定持股：${item.symbol} (${item.shares} 股)`);
+    setState((prev) => ({ ...prev, holdings: [{ ...h, id: `h_${Date.now()}` }, ...prev.holdings] }));
+    showToast(`📈 已加入持股：${h.symbol}`);
   };
 
   const deleteHolding = (id: string) => {
     setState((prev) => ({ ...prev, holdings: prev.holdings.filter((h) => h.id !== id) }));
-    showToast('已移除持股項目');
+    showToast('已移除持股');
   };
 
   const addGoal: AppContextValue['addGoal'] = (g) => {
-    const item: Goal = { ...g, id: `g_${Date.now()}` };
-    setState((prev) => ({ ...prev, goals: [item, ...prev.goals] }));
-    showToast(`🎯 已建立夢想存錢罐：${item.emoji} ${item.name}`);
+    setState((prev) => ({ ...prev, goals: [{ ...g, id: `g_${Date.now()}` }, ...prev.goals] }));
+    showToast(`已建立新夢想：${g.name}`);
   };
 
   const contributeGoal = (goalId: string, amount: number) => {
     if (amount <= 0) return;
+    let reached100 = false;
     setState((prev) => ({
       ...prev,
       goals: prev.goals.map((g) => {
         if (g.id !== goalId) return g;
+        const nextAmt = g.currentAmount + amount;
+        if (nextAmt >= g.targetAmount && g.currentAmount < g.targetAmount) {
+          reached100 = true;
+        }
         const isMe = prev.activeUserId === 'me';
         return {
           ...g,
-          currentAmount: g.currentAmount + amount,
+          currentAmount: nextAmt,
           meContributed: g.meContributed + (isMe ? amount : 0),
           partnerContributed: g.partnerContributed + (!isMe ? amount : 0),
         };
       }),
     }));
-    showToast(`✨ 太棒了！已為夢想目標存入 NT$${amount.toLocaleString()}`);
+    if (reached100) {
+      setCompletingGoalId(goalId);
+    } else {
+      showToast(`✨ 已存入 NT$${amount.toLocaleString()}，離夢想更近一步！`);
+    }
   };
 
   const addAccount: AppContextValue['addAccount'] = (a) => {
-    const item: Account = {
-      ...a,
-      id: `acc_${Date.now()}`,
-      lastUpdated: new Date().toISOString().slice(0, 10),
-    };
-    setState((prev) => ({ ...prev, accounts: [...prev.accounts, item] }));
-    showToast(`🏦 已新增帳戶：${item.name}`);
+    setState((prev) => ({
+      ...prev,
+      accounts: [
+        ...prev.accounts,
+        { ...a, id: `acc_${Date.now()}`, lastUpdated: new Date().toISOString().slice(0, 10) },
+      ],
+    }));
+    showToast(`已新增帳戶：${a.name}`);
   };
 
   const addRecurring: AppContextValue['addRecurring'] = (r) => {
-    const item: RecurringItem = { ...r, id: `r_${Date.now()}` };
-    setState((prev) => ({ ...prev, recurring: [...prev.recurring, item] }));
-    showToast(`📅 已加入定期扣款追蹤：${item.name}`);
+    setState((prev) => ({ ...prev, recurring: [...prev.recurring, { ...r, id: `r_${Date.now()}` }] }));
+    showToast(`已加入固定帳單：${r.name}`);
   };
 
   const updateHousehold = (patch: Partial<AppState['household']>) =>
@@ -485,26 +706,30 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `pairvault-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `zhigan-finance-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast('📦 已匯出完整 JSON 備份檔');
+    showToast('已匯出完整 JSON 備份檔');
   };
 
   const importJsonBackup = (rawJson: string): boolean => {
     try {
       const parsed = JSON.parse(rawJson) as AppState;
       if (!parsed.household || !Array.isArray(parsed.transactions)) return false;
-      setState({ ...parsed, hasCompletedOnboarding: true });
-      showToast('✅ 已從備份檔完整還原資料！');
+      setState({
+        ...parsed,
+        achievedGoals: Array.isArray(parsed.achievedGoals) ? parsed.achievedGoals : [],
+        checkInCount: typeof parsed.checkInCount === 'number' ? parsed.checkInCount : 0,
+        hasCompletedOnboarding: true,
+      });
+      showToast('✅ 已還原你的備份資料');
       return true;
     } catch {
-      showToast('⚠️ 備份檔格式錯誤，請確認為 PairVault JSON 檔案');
+      showToast('備份檔格式錯誤');
       return false;
     }
   };
 
-  // Expose helper to avoid unused import warning
   void toTWD;
 
   return (
@@ -523,15 +748,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setSettlementModalOpen,
         tourOpen,
         setTourOpen,
+        paydayModalOpen,
+        setPaydayModalOpen,
+        checkInModalOpen,
+        setCheckInModalOpen,
+        completingGoalId,
+        setCompletingGoalId,
         toast,
         showToast,
         setActiveView,
         setActiveUserId,
+        updatePartnerName,
         togglePrivacyBlur,
         toggleDarkMode,
         completeOnboardingDemo,
         completeOnboardingCustom,
         resetToDemo,
+        startFromZero,
+        runPaydayRitual,
+        updateAccountBalance,
+        deleteAccount,
+        completeGoal,
         addTransaction,
         deleteTransaction,
         promoteToShared,

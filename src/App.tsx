@@ -20,6 +20,9 @@ import { AppProvider, useApp } from './context/AppContext';
 import { NavTab, SpaceView } from './types/finance';
 import { OnboardingModal } from './components/OnboardingModal';
 import { GuidedTourModal } from './components/GuidedTourModal';
+import { PaydayRitualModal } from './components/PaydayRitualModal';
+import { CheckInModal } from './components/CheckInModal';
+import { GoalCompleteModal } from './components/GoalCompleteModal';
 import { QuickAddModal } from './components/QuickAddModal';
 import { ShareArkModal } from './components/ShareArkModal';
 import { SettlementModal } from './components/SettlementModal';
@@ -69,7 +72,7 @@ const AppShell: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen transition-colors duration-300">
+    <div className="min-h-screen overflow-x-hidden transition-colors duration-300">
       {/* Desktop Calm Stone-Gray Sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-mist-200 bg-white/85 backdrop-blur-xl dark:border-charcoal-800 dark:bg-charcoal-900/90 lg:flex">
         <div className="flex items-center gap-3 px-5 py-5">
@@ -328,6 +331,9 @@ const AppShell: React.FC = () => {
       {/* Modals */}
       <OnboardingModal />
       <GuidedTourModal />
+      <PaydayRitualModal />
+      <CheckInModal />
+      <GoalCompleteModal />
       <QuickAddModal />
       <ShareArkModal />
       <SettlementModal />

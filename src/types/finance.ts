@@ -114,6 +114,17 @@ export interface Goal {
   coverImage?: string;
 }
 
+export interface AchievedGoal {
+  id: string;
+  scope: SpaceScope;
+  name: string;
+  amount: number;
+  achievedDate: string;
+  coverImage: string;
+  memoryNote: string;
+  outcome: 'realized' | 'converted_to_asset';
+}
+
 export interface RecurringItem {
   id: string;
   ownerId: PartnerId;
@@ -199,8 +210,10 @@ export interface AppState {
   transactions: Transaction[];
   holdings: Holding[];
   goals: Goal[];
+  achievedGoals: AchievedGoal[];
   recurring: RecurringItem[];
   settlements: SettlementRecord[];
   netWorthHistory: NetWorthSnapshot[];
   notifications: NotificationItem[];
+  checkInCount: number;
 }
