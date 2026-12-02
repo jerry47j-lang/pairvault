@@ -74,16 +74,13 @@ export const QuickAddModal: React.FC = () => {
       );
       setPaidBy(state.activeUserId);
       setDate(quickAddPresetDate ?? new Date().toISOString().slice(0, 10));
-      if (quickAddPresetType) {
-        setTxType(quickAddPresetType);
-        setCategoryId(quickAddPresetType === 'income' ? 'salary' : 'food');
-      }
       setCurrency(state.household.primaryCurrency);
       setExpr('');
       setMerchant('');
       setAiPrompt('');
-      setTxType('expense');
-      setCategoryId('food');
+      const initialType = quickAddPresetType ?? 'expense';
+      setTxType(initialType);
+      setCategoryId(initialType === 'income' ? 'salary' : 'food');
       setSplitMode('equal');
       setCustomMePct(Math.round(state.household.defaultSplitMeRatio * 100));
     } else if (recognitionRef.current) {
