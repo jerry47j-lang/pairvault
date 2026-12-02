@@ -39,7 +39,7 @@ function getKachingAudio(): HTMLAudioElement | null {
   if (!kachingAudio) {
     kachingAudio = new Audio(KACHING_SFX_URL);
     kachingAudio.preload = 'auto';
-    kachingAudio.volume = 0.65;
+    kachingAudio.volume = 0.85;
   }
   return kachingAudio;
 }
@@ -302,7 +302,7 @@ export function playDepositPop() {
   }
 
   try {
-    audio.volume = 0.65;
+    audio.volume = 0.85;
     audio.currentTime = 0;
     const playPromise = audio.play();
     if (playPromise && typeof playPromise.catch === 'function') {

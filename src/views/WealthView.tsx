@@ -19,6 +19,7 @@ import {
   filterBySpace,
   toTWD,
 } from '../utils/financeEngine';
+import { parseNumericInput, sanitizeNumericInput } from '../utils/numberInput';
 import { EChartBox } from '../components/EChartBox';
 import { InfoTip } from '../components/InfoTip';
 import { MoneyText } from '../components/MoneyText';
@@ -41,22 +42,22 @@ export const WealthView: React.FC = () => {
 
   // Inline Edit Account Balance state
   const [editingAccId, setEditingAccId] = useState<string | null>(null);
-  const [editingBalance, setEditingBalance] = useState<number>(0);
+  const [editingBalanceStr, setEditingBalanceStr] = useState<string>('');
 
   // Add Account form
   const [showAddAccount, setShowAddAccount] = useState(false);
   const [accName, setAccName] = useState('');
   const [accInstitution, setAccInstitution] = useState('');
   const [accType, setAccType] = useState<AccountType>('bank');
-  const [accBalance, setAccBalance] = useState(0);
+  const [accBalanceStr, setAccBalanceStr] = useState('');
   const [accCurrency, setAccCurrency] = useState<CurrencyCode>('TWD');
 
   // Optional Add Holding form
   const [showAddHolding, setShowAddHolding] = useState(false);
   const [symbol, setSymbol] = useState('0050.TW');
   const [holdingName, setHoldingName] = useState('元大台灣50');
-  const [shares, setShares] = useState(1000);
-  const [currentPrice, setCurrentPrice] = useState(196);
+  const [sharesStr, setSharesStr] = useState('1000');
+  const [currentPriceStr, setCurrentPriceStr] = useState('196');
   const [yieldPct, setYieldPct] = useState(3.0);
 
   const { activeView, activeUserId, darkMode } = state;
@@ -185,7 +186,8 @@ export const WealthView: React.FC = () => {
   const handleCreateAccount = (e: React.FormEvent) => {
     e.preventDefault();
     if (!accName.trim()) return;
-    const signedBalance = accType === 'loan' ? -Math.abs(accBalance) : accBalance;
+    const rawBal = parseNumericInput(accBalanceStr);
+    const signedBalance = accType === 'loan' ? -Math.abs(rawBal) : rawBal;
     addAccount({
       ownerId: activeUserId,
       scope: activeView === 'personal' ? 'personal' : 'shared',
@@ -197,22 +199,24 @@ export const WealthView: React.FC = () => {
     });
     setAccName('');
     setAccInstitution('');
-    setAccBalance(0);
+    setAccBalanceStr('');
     setShowAddAccount(false);
   };
 
   const handleCreateHolding = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!symbol.trim() || shares <= 0) return;
+    const parsedShares = parseNumericInput(sharesStr);
+    const parsedPrice = parseNumericInput(currentPriceStr);
+    if (!symbol.trim() || parsedShares <= 0) return;
     addHolding({
       ownerId: activeUserId,
       scope: activeView === 'personal' ? 'personal' : 'shared',
       symbol: symbol.trim().toUpperCase(),
       name: holdingName.trim() || symbol.trim().toUpperCase(),
       market: 'TW',
-      shares,
-      avgCost: currentPrice,
-      currentPrice,
+      shares: parsedShares,
+      avgCost: parsedPrice,
+      currentPrice: parsedPrice,
       currency: 'TWD',
       dividendYieldPct: yieldPct,
       payoutMonths: [3, 6, 9, 12],
@@ -343,10 +347,11 @@ export const WealthView: React.FC = () => {
                   <option value="loan">貸款 / 負債</option>
                 </select>
                 <input
-                  type="number"
-                  value={accBalance}
-                  onChange={(e) => setAccBalance(Number(e.target.value) || 0)}
-                  placeholder="目前餘額"
+                  type="text"
+                  inputMode="numeric"
+                  value={accBalanceStr}
+                  onChange={(e) => setAccBalanceStr(sanitizeNumericInput(e.target.value))}
+                  placeholder="目前餘額（預設 0）"
                   className="rounded-xl border border-mist-200 bg-mist-50 px-3 py-2 text-xs font-bold tabular-nums dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
                 />
                 <select
@@ -413,7 +418,7 @@ export const WealthView: React.FC = () => {
                         <button
                           onClick={() => {
                             setEditingAccId(acc.id);
-                            setEditingBalance(acc.balance);
+                            setEditingBalanceStr(acc.balance === 0 ? '' : String(Math.abs(acc.balance)));
                           }}
                           className="inline-flex items-center gap-1 rounded-lg border border-mist-200 bg-mist-50 px-2.5 py-1 text-[11px] font-bold text-charcoal-700 hover:bg-charcoal-900 hover:text-white dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-slate-200"
                         >
@@ -434,15 +439,18 @@ export const WealthView: React.FC = () => {
                   {isEditing ? (
                     <div className="mt-3 flex items-center gap-2">
                       <input
-                        type="number"
+                        type="text"
+                        inputMode="numeric"
                         autoFocus
-                        value={editingBalance}
-                        onChange={(e) => setEditingBalance(Number(e.target.value) || 0)}
+                        value={editingBalanceStr}
+                        placeholder="0"
+                        onChange={(e) => setEditingBalanceStr(sanitizeNumericInput(e.target.value))}
                         className="flex-1 rounded-xl border border-charcoal-800 bg-mist-50 px-3 py-1.5 text-sm font-extrabold tabular-nums text-charcoal-900 dark:border-white dark:bg-charcoal-800 dark:text-white"
                       />
                       <button
                         onClick={() => {
-                          updateAccountBalance(acc.id, editingBalance, true);
+                          const parsed = parseNumericInput(editingBalanceStr);
+                          updateAccountBalance(acc.id, isDebt ? -Math.abs(parsed) : parsed, true);
                           setEditingAccId(null);
                         }}
                         className="inline-flex items-center gap-1 rounded-xl bg-charcoal-900 px-3 py-1.5 text-xs font-extrabold text-white dark:bg-white dark:text-charcoal-900"
@@ -489,16 +497,18 @@ export const WealthView: React.FC = () => {
                   className="rounded-xl border border-mist-200 bg-mist-50 px-3 py-2 text-xs dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
                 />
                 <input
-                  type="number"
-                  value={shares}
-                  onChange={(e) => setShares(Number(e.target.value))}
+                  type="text"
+                  inputMode="decimal"
+                  value={sharesStr}
+                  onChange={(e) => setSharesStr(sanitizeNumericInput(e.target.value, true))}
                   placeholder="股數"
                   className="rounded-xl border border-mist-200 bg-mist-50 px-3 py-2 text-xs tabular-nums dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
                 />
                 <input
-                  type="number"
-                  value={currentPrice}
-                  onChange={(e) => setCurrentPrice(Number(e.target.value))}
+                  type="text"
+                  inputMode="decimal"
+                  value={currentPriceStr}
+                  onChange={(e) => setCurrentPriceStr(sanitizeNumericInput(e.target.value, true))}
                   placeholder="現價"
                   className="rounded-xl border border-mist-200 bg-mist-50 px-3 py-2 text-xs tabular-nums dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
                 />

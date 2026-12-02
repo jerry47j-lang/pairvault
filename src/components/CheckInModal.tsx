@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Sparkles, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { filterBySpace } from '../utils/financeEngine';
+import { parseNumericInput, sanitizeNumericInput } from '../utils/numberInput';
 
 /**
  * Dead-Simple Balance Update:
@@ -17,7 +18,7 @@ export const CheckInModal: React.FC = () => {
   useEffect(() => {
     if (checkInModalOpen) {
       const next: Record<string, string> = {};
-      for (const acc of visibleAccounts) next[acc.id] = String(acc.balance);
+      for (const acc of visibleAccounts) next[acc.id] = acc.balance === 0 ? '' : String(acc.balance);
       setDrafts(next);
     }
   }, [checkInModalOpen]);
@@ -26,8 +27,8 @@ export const CheckInModal: React.FC = () => {
 
   const handleSaveAll = () => {
     for (const acc of visibleAccounts) {
-      const parsed = Number(drafts[acc.id]);
-      if (!Number.isNaN(parsed) && parsed !== acc.balance) {
+      const parsed = parseNumericInput(drafts[acc.id] ?? '');
+      if (parsed !== acc.balance) {
         // Always overwrite directly and quietly absorb any minor drop as日常雜支
         updateAccountBalance(acc.id, parsed, true);
       }
@@ -64,8 +65,8 @@ export const CheckInModal: React.FC = () => {
 
           <div className="space-y-3">
             {visibleAccounts.map((acc) => {
-              const raw = drafts[acc.id] ?? String(acc.balance);
-              const nextVal = Number(raw) || 0;
+              const raw = drafts[acc.id] ?? '';
+              const nextVal = parseNumericInput(raw);
               const diff = nextVal - acc.balance;
 
               return (
@@ -79,16 +80,26 @@ export const CheckInModal: React.FC = () => {
                       上次記錄 {acc.balance.toLocaleString()} {acc.currency}
                     </span>
                   </div>
-                  <div className="mt-2 flex items-center gap-2">
+                  <div className="relative mt-2 flex items-center gap-2">
                     <input
-                      type="number"
+                      type="text"
                       inputMode="numeric"
                       value={raw}
+                      placeholder="0"
                       onChange={(e) =>
-                        setDrafts((prev) => ({ ...prev, [acc.id]: e.target.value }))
+                        setDrafts((prev) => ({ ...prev, [acc.id]: sanitizeNumericInput(e.target.value) }))
                       }
-                      className="flex-1 rounded-xl border border-mist-300 bg-white px-3 py-2 text-base font-extrabold tabular-nums text-charcoal-900 outline-none focus:border-charcoal-900 dark:border-charcoal-600 dark:bg-charcoal-900 dark:text-white"
+                      className="flex-1 rounded-xl border border-mist-300 bg-white py-2 pl-3 pr-14 text-base font-extrabold tabular-nums text-charcoal-900 outline-none focus:border-charcoal-900 dark:border-charcoal-600 dark:bg-charcoal-900 dark:text-white"
                     />
+                    {raw !== '' && (
+                      <button
+                        type="button"
+                        onClick={() => setDrafts((prev) => ({ ...prev, [acc.id]: '' }))}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full bg-mist-200 px-2 py-0.5 text-[10px] font-bold text-charcoal-600 hover:bg-mist-300 dark:bg-charcoal-700 dark:text-slate-300"
+                      >
+                        清空
+                      </button>
+                    )}
                   </div>
                   {diff !== 0 && (
                     <div

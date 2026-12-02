@@ -4,6 +4,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Plus,
+  Search,
   Share2,
   Trash2,
 } from 'lucide-react';
@@ -102,6 +103,7 @@ export const HomeView: React.FC = () => {
     setDepositingGoalId,
     setSharingGoalId,
     setRecurringModalOpen,
+    setWalletLeakModalOpen,
     addRecurring,
     deleteRecurring,
     contributeGoal,
@@ -712,6 +714,39 @@ export const HomeView: React.FC = () => {
             </div>
           )}
         </div>
+      </section>
+
+      {/* ================================================================ */}
+      {/* 05 · 錢包抓漏器 (10-Sec Reverse Leak Detector + Viral Unlock)    */}
+      {/* ================================================================ */}
+      <section>
+        <button
+          type="button"
+          onClick={() => setWalletLeakModalOpen(true)}
+          className="group flex w-full items-center justify-between gap-3 rounded-[26px] border border-mist-200 bg-white p-4 text-left shadow-home-card transition hover:border-charcoal-900 active:scale-[0.99] dark:border-charcoal-700 dark:bg-charcoal-900 dark:hover:border-white sm:p-5"
+        >
+          <div className="flex min-w-0 items-center gap-3.5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#1E2126] text-white dark:bg-white dark:text-charcoal-900">
+              <Search className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-extrabold text-charcoal-900 dark:text-white">
+                  錢包抓漏器
+                </span>
+                <span className="rounded-full bg-sage-100 px-2 py-0.5 text-[10px] font-extrabold text-sage-600 dark:bg-emerald-500/20 dark:text-emerald-300">
+                  10 秒免費測
+                </span>
+              </div>
+              <p className="mt-0.5 truncate text-xs text-charcoal-500 dark:text-slate-400">
+                免上傳帳單，3 個數字抓出每月無感流失的錢
+              </p>
+            </div>
+          </div>
+          <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl bg-mist-100 px-3 py-2 text-xs font-extrabold text-charcoal-900 transition group-hover:bg-charcoal-900 group-hover:text-white dark:bg-charcoal-800 dark:text-white dark:group-hover:bg-white dark:group-hover:text-charcoal-900">
+            抓漏去 <ChevronRight className="h-3.5 w-3.5" />
+          </span>
+        </button>
       </section>
     </div>
   );

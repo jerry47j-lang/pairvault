@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Target, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { sanitizeNumericInput } from '../utils/numberInput';
 
 export const LINEART_GOAL_COVERS = [
   { id: 'savings', label: '存錢撲滿', src: './lineart-savings.png' },
@@ -120,12 +121,12 @@ export const GoalCreateModal: React.FC = () => {
               目標總金額 ({state.household.primaryCurrency})
             </label>
             <input
-              type="number"
+              type="text"
               inputMode="numeric"
-              min={100}
               required
               value={target}
-              onChange={(e) => setTarget(e.target.value)}
+              placeholder="自由輸入，例如 50000"
+              onChange={(e) => setTarget(sanitizeNumericInput(e.target.value))}
               className="mt-1 w-full rounded-xl border border-mist-200 bg-mist-50 px-3.5 py-2.5 text-base font-extrabold tabular-nums text-charcoal-900 outline-none focus:border-charcoal-900 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
             />
           </div>

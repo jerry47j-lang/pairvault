@@ -26,6 +26,7 @@ import {
   playSaveChime,
   playSoftDelete,
 } from '../utils/soundFx';
+import { unlockWalletLeakPermanently } from '../components/WalletLeakModal';
 
 const STORAGE_KEY = 'pairvault_calm_v6';
 
@@ -75,6 +76,10 @@ interface AppContextValue {
   setDepositingGoalId: (id: string | null) => void;
   sharingGoalId: string | null;
   setSharingGoalId: (id: string | null) => void;
+  feedbackModalOpen: boolean;
+  setFeedbackModalOpen: (open: boolean) => void;
+  walletLeakModalOpen: boolean;
+  setWalletLeakModalOpen: (open: boolean) => void;
   toast: ToastMessage | null;
   showToast: (text: string, undoAction?: () => void) => void;
   dismissToast: () => void;
@@ -197,6 +202,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [completingGoalId, setCompletingGoalId] = useState<string | null>(null);
   const [depositingGoalId, setDepositingGoalId] = useState<string | null>(null);
   const [sharingGoalId, setSharingGoalId] = useState<string | null>(null);
+  const [feedbackModalOpen, setFeedbackModalOpen] = useState(false);
+  const [walletLeakModalOpen, setWalletLeakModalOpen] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   const setActiveTab = useCallback((tab: NavTab) => {
@@ -231,6 +238,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const dismissToast = useCallback(() => {
     setToast(null);
   }, []);
+
+  // Double-sided viral referral reward: friends arriving with ?invite=leak or ?unlock=leak auto-unlock!
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('invite') === 'leak' || params.get('unlock') === 'leak') {
+        unlockWalletLeakPermanently();
+        showToast('🎁 透過好友邀請進來，已為你免費解鎖「錢包抓漏器」完整版！');
+      }
+    } catch {
+      // ignore URL parsing errors
+    }
+  }, [showToast]);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -872,6 +893,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setDepositingGoalId,
         sharingGoalId,
         setSharingGoalId,
+        feedbackModalOpen,
+        setFeedbackModalOpen,
+        walletLeakModalOpen,
+        setWalletLeakModalOpen,
         toast,
         showToast,
         dismissToast,

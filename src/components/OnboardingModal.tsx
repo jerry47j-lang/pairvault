@@ -3,18 +3,35 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Home, Sparkles, User } from 'lucid
 import { useApp } from '../context/AppContext';
 import { CurrencyCode } from '../types/finance';
 import { GuideBubble } from './GuideBubble';
+import { parseNumericInput, sanitizeNumericInput } from '../utils/numberInput';
 
-const GOAL_PRESETS = [
-  { name: '旅行探索基金', target: 100000, cover: './lineart-travel.png' },
-  { name: '理想小家基金', target: 1500000, cover: './lineart-home.png' },
-  { name: '6 個月安心預備金', target: 250000, cover: './lineart-savings.png' },
-  { name: '第一桶金里程碑', target: 1000000, cover: './lineart-milestone.png' },
-];
+interface GoalPreset {
+  id: string;
+  name: string;
+  target: number | null;
+  sublabel: string;
+  cover: string;
+}
+
+function getGoalPresets(isSolo: boolean): GoalPreset[] {
+  return [
+    { id: 'travel', name: '旅行探索基金', target: 100000, sublabel: '參考 100,000（可自訂）', cover: './lineart-travel.png' },
+    { id: 'home', name: '理想小家基金', target: 1500000, sublabel: '參考 1,500,000（可自訂）', cover: './lineart-home.png' },
+    {
+      id: 'emergency',
+      name: isSolo ? '個人儲蓄預備金' : '家庭安心預備金',
+      target: null,
+      sublabel: '不限月份・金額自訂',
+      cover: './lineart-savings.png',
+    },
+    { id: 'milestone', name: '第一桶金里程碑', target: 1000000, sublabel: '參考 1,000,000（可自訂）', cover: './lineart-milestone.png' },
+  ];
+}
 
 /**
- * V12 "邊聊邊設定，邊做邊懂" 4-Step Conversational Onboarding
- * Combines gentle Japanese editorial speech bubbles with live form inputs
- * so users understand WHY they enter each item and immediately see their custom blueprint.
+ * V18 "邊聊邊設定，邊做邊懂" 4-Step Conversational Onboarding
+ * All numeric fields use clean string-backed inputs so users can backspace to empty freely
+ * without ever getting stuck at 0 or 1000.
  */
 export const OnboardingModal: React.FC = () => {
   const { state, completeOnboardingDemo, completeOnboardingCustom } = useApp();
@@ -23,15 +40,20 @@ export const OnboardingModal: React.FC = () => {
   const [myName, setMyName] = useState('');
   const [partnerName, setPartnerName] = useState('');
   const [currency, setCurrency] = useState<CurrencyCode>('TWD');
-  const [startingBalance, setStartingBalance] = useState(0);
-  const [monthlySave, setMonthlySave] = useState(10000);
+  const [startingBalanceStr, setStartingBalanceStr] = useState('');
+  const [monthlySaveStr, setMonthlySaveStr] = useState('10000');
   const [selectedPreset, setSelectedPreset] = useState(0);
-  const [goalName, setGoalName] = useState(GOAL_PRESETS[0].name);
-  const [goalTarget, setGoalTarget] = useState(GOAL_PRESETS[0].target);
+  const [goalName, setGoalName] = useState('旅行探索基金');
+  const [goalTargetStr, setGoalTargetStr] = useState('100000');
+
+  const presets = useMemo(() => getGoalPresets(isSolo), [isSolo]);
+  const startingBalance = parseNumericInput(startingBalanceStr);
+  const goalTarget = parseNumericInput(goalTargetStr);
+  const monthlySave = parseNumericInput(monthlySaveStr);
 
   const eta = useMemo(() => {
-    const safeTarget = Math.max(1000, goalTarget);
-    const safeMonthly = Math.max(1000, monthlySave);
+    const safeTarget = Math.max(100, goalTarget || 100000);
+    const safeMonthly = Math.max(100, monthlySave || 5000);
     const months = Math.max(1, Math.ceil(safeTarget / safeMonthly));
     const now = new Date();
     const targetDate = new Date(now.getFullYear(), now.getMonth() + months, 1);
@@ -46,7 +68,15 @@ export const OnboardingModal: React.FC = () => {
 
   const displayName = myName.trim() || '你';
   const displayPartner = partnerName.trim() || '伴侶';
-  const displayGoal = goalName.trim() || GOAL_PRESETS[selectedPreset].name;
+  const activePreset = presets[selectedPreset] ?? presets[0];
+  const displayGoal = goalName.trim() || activePreset.name;
+
+  const handleModeChange = (nextSolo: boolean) => {
+    setIsSolo(nextSolo);
+    if (selectedPreset === 2 && (goalName === '個人儲蓄預備金' || goalName === '家庭安心預備金')) {
+      setGoalName(nextSolo ? '個人儲蓄預備金' : '家庭安心預備金');
+    }
+  };
 
   const handleFinish = () => {
     completeOnboardingCustom({
@@ -57,10 +87,10 @@ export const OnboardingModal: React.FC = () => {
       partnerName: displayPartner,
       currency,
       startingBalance,
-      monthlySaveTarget: monthlySave,
+      monthlySaveTarget: Math.max(100, monthlySave || 5000),
       goalName: displayGoal,
-      goalTarget: Math.max(1000, goalTarget),
-      goalCover: GOAL_PRESETS[selectedPreset].cover,
+      goalTarget: Math.max(100, goalTarget || 100000),
+      goalCover: activePreset.cover,
       isSolo,
     });
   };
@@ -118,7 +148,7 @@ export const OnboardingModal: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <button
                   type="button"
-                  onClick={() => setIsSolo(true)}
+                  onClick={() => handleModeChange(true)}
                   className={`rounded-2xl border p-4 text-left transition ${
                     isSolo
                       ? 'border-charcoal-900 bg-mist-100 ring-1 ring-charcoal-900 dark:border-white dark:bg-charcoal-800'
@@ -134,7 +164,7 @@ export const OnboardingModal: React.FC = () => {
 
                 <button
                   type="button"
-                  onClick={() => setIsSolo(false)}
+                  onClick={() => handleModeChange(false)}
                   className={`rounded-2xl border p-4 text-left transition ${
                     !isSolo
                       ? 'border-charcoal-900 bg-mist-100 ring-1 ring-charcoal-900 dark:border-white dark:bg-charcoal-800'
@@ -240,13 +270,22 @@ export const OnboardingModal: React.FC = () => {
                     {currency}
                   </span>
                   <input
-                    type="number"
+                    type="text"
                     inputMode="numeric"
-                    min={0}
-                    value={startingBalance}
-                    onChange={(e) => setStartingBalance(Math.max(0, Number(e.target.value) || 0))}
-                    className="w-full rounded-2xl border border-mist-300 bg-mist-50 py-3 pl-12 pr-4 text-xl font-extrabold tabular-nums text-charcoal-900 outline-none focus:border-charcoal-900 dark:border-charcoal-600 dark:bg-charcoal-800 dark:text-white"
+                    value={startingBalanceStr}
+                    onChange={(e) => setStartingBalanceStr(sanitizeNumericInput(e.target.value))}
+                    placeholder="0（可直接輸入，例如 350000）"
+                    className="w-full rounded-2xl border border-mist-300 bg-mist-50 py-3 pl-12 pr-14 text-xl font-extrabold tabular-nums text-charcoal-900 outline-none focus:border-charcoal-900 dark:border-charcoal-600 dark:bg-charcoal-800 dark:text-white"
                   />
+                  {startingBalanceStr !== '' && (
+                    <button
+                      type="button"
+                      onClick={() => setStartingBalanceStr('')}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-mist-200 px-2 py-0.5 text-[10px] font-bold text-charcoal-600 hover:bg-mist-300 dark:bg-charcoal-700 dark:text-slate-300"
+                    >
+                      清空
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -261,7 +300,9 @@ export const OnboardingModal: React.FC = () => {
                     key={chip.label}
                     type="button"
                     onClick={() =>
-                      setStartingBalance((prev) => (chip.reset ? 0 : prev + chip.val))
+                      setStartingBalanceStr((prev) =>
+                        chip.reset ? '' : String(parseNumericInput(prev) + chip.val)
+                      )
                     }
                     className="rounded-xl border border-mist-200 bg-mist-50 py-2 text-[11px] font-bold text-charcoal-700 hover:border-charcoal-900 hover:bg-white dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-slate-200"
                   >
@@ -294,28 +335,34 @@ export const OnboardingModal: React.FC = () => {
             <div className="space-y-4 animate-fade-in">
               <GuideBubble
                 message={
-                  <>
-                    有畫面存錢才不會無聊！照你每月存 <strong>{monthlySave.toLocaleString()}</strong> 的節奏，預計{' '}
-                    <strong className="text-sage-600 dark:text-emerald-400">
-                      {eta.year} 年 {eta.month} 月（約 {eta.months} 個月）
-                    </strong>
-                    就能實現「{displayGoal}」囉！
-                  </>
+                  goalTarget > 0 && monthlySave > 0 ? (
+                    <>
+                      有畫面存錢才不會無聊！照你每月存 <strong>{monthlySave.toLocaleString()}</strong> 的節奏，預計{' '}
+                      <strong className="text-sage-600 dark:text-emerald-400">
+                        {eta.year} 年 {eta.month} 月（約 {eta.months} 個月）
+                      </strong>
+                      就能實現「{displayGoal}」囉！
+                    </>
+                  ) : (
+                    <>
+                      填入你心裡最踏實的<strong>目標總金額</strong>與<strong>每月想存的數字</strong>，我會立刻幫你算出達標月份！
+                    </>
+                  )
                 }
-                subtext="以後每天少喝一杯飲料或有閒錢（哪怕只有 800 元）都能隨時存進去。"
+                subtext="金額都可以自由刪空重打，以後隨時都能再調整。"
               />
 
               <div className="grid grid-cols-2 gap-2.5">
-                {GOAL_PRESETS.map((preset, i) => {
+                {presets.map((preset, i) => {
                   const active = selectedPreset === i;
                   return (
                     <button
-                      key={preset.name}
+                      key={preset.id}
                       type="button"
                       onClick={() => {
                         setSelectedPreset(i);
                         setGoalName(preset.name);
-                        setGoalTarget(preset.target);
+                        setGoalTargetStr(preset.target !== null ? String(preset.target) : '');
                       }}
                       className={`group overflow-hidden rounded-2xl border text-left transition ${
                         active
@@ -334,8 +381,8 @@ export const OnboardingModal: React.FC = () => {
                         <div className="truncate text-xs font-extrabold text-charcoal-900 dark:text-white">
                           {preset.name}
                         </div>
-                        <div className="text-[10px] font-semibold text-charcoal-500">
-                          目標 {preset.target.toLocaleString()}
+                        <div className="text-[10px] font-semibold text-sage-600 dark:text-emerald-400">
+                          {preset.sublabel}
                         </div>
                       </div>
                     </button>
@@ -349,28 +396,53 @@ export const OnboardingModal: React.FC = () => {
                   <input
                     value={goalName}
                     onChange={(e) => setGoalName(e.target.value)}
+                    placeholder="輸入你想存的目標名稱"
                     className="mt-1 w-full rounded-xl border border-mist-200 bg-mist-50 px-3 py-2 text-xs font-bold text-charcoal-900 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] font-bold text-charcoal-500">目標總金額</label>
-                  <input
-                    type="number"
-                    min={1000}
-                    value={goalTarget}
-                    onChange={(e) => setGoalTarget(Math.max(1000, Number(e.target.value) || 0))}
-                    className="mt-1 w-full rounded-xl border border-mist-200 bg-mist-50 px-3 py-2 text-xs font-extrabold tabular-nums text-charcoal-900 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
-                  />
+                  <label className="text-[11px] font-bold text-charcoal-500">目標總金額（可自由清空）</label>
+                  <div className="relative mt-1">
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={goalTargetStr}
+                      onChange={(e) => setGoalTargetStr(sanitizeNumericInput(e.target.value))}
+                      placeholder="例如 150000"
+                      className="w-full rounded-xl border border-mist-200 bg-mist-50 py-2 pl-3 pr-11 text-xs font-extrabold tabular-nums text-charcoal-900 outline-none focus:border-charcoal-900 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
+                    />
+                    {goalTargetStr !== '' && (
+                      <button
+                        type="button"
+                        onClick={() => setGoalTargetStr('')}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-mist-200 px-1.5 py-0.5 text-[9px] font-bold text-charcoal-600 hover:bg-mist-300 dark:bg-charcoal-700 dark:text-slate-300"
+                      >
+                        清空
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <div>
                   <label className="text-[11px] font-bold text-charcoal-500">預計每月存多少</label>
-                  <input
-                    type="number"
-                    min={500}
-                    value={monthlySave}
-                    onChange={(e) => setMonthlySave(Math.max(500, Number(e.target.value) || 0))}
-                    className="mt-1 w-full rounded-xl border border-mist-200 bg-mist-50 px-3 py-2 text-xs font-extrabold tabular-nums text-charcoal-900 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
-                  />
+                  <div className="relative mt-1">
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={monthlySaveStr}
+                      onChange={(e) => setMonthlySaveStr(sanitizeNumericInput(e.target.value))}
+                      placeholder="例如 5000"
+                      className="w-full rounded-xl border border-mist-200 bg-mist-50 py-2 pl-3 pr-11 text-xs font-extrabold tabular-nums text-charcoal-900 outline-none focus:border-charcoal-900 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
+                    />
+                    {monthlySaveStr !== '' && (
+                      <button
+                        type="button"
+                        onClick={() => setMonthlySaveStr('')}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-mist-200 px-1.5 py-0.5 text-[9px] font-bold text-charcoal-600 hover:bg-mist-300 dark:bg-charcoal-700 dark:text-slate-300"
+                      >
+                        清空
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
 
@@ -416,7 +488,7 @@ export const OnboardingModal: React.FC = () => {
                   </div>
                   <div className="col-span-5 flex items-center justify-center">
                     <img
-                      src={GOAL_PRESETS[selectedPreset].cover}
+                      src={activePreset.cover}
                       alt={displayGoal}
                       className="h-20 w-full object-contain dark:invert"
                     />

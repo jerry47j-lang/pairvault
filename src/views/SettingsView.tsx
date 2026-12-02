@@ -7,6 +7,7 @@ import {
   ExternalLink,
   HelpCircle,
   KeyRound,
+  MessageSquare,
   RefreshCw,
   RotateCcw,
   ShieldCheck,
@@ -38,6 +39,7 @@ export const SettingsView: React.FC = () => {
     startFromZero,
     setShareModalOpen,
     setTourOpen,
+    setFeedbackModalOpen,
   } = useApp();
 
   const [csvText, setCsvText] = useState('');
@@ -317,19 +319,36 @@ export const SettingsView: React.FC = () => {
             )}
           </div>
 
-          <div className="flex items-center justify-between rounded-2xl border border-mist-200 bg-mist-50 px-4 py-3 dark:border-charcoal-700 dark:bg-charcoal-800">
-            <div>
-              <div className="flex items-center gap-1 text-xs font-extrabold text-charcoal-900 dark:text-white">
-                <CheckCircle2 className="h-3.5 w-3.5 text-sage-600" /> 分享給好友 / 邀請伴侶
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between rounded-2xl border border-mist-200 bg-mist-50 px-4 py-3 dark:border-charcoal-700 dark:bg-charcoal-800">
+              <div>
+                <div className="flex items-center gap-1 text-xs font-extrabold text-charcoal-900 dark:text-white">
+                  <MessageSquare className="h-3.5 w-3.5 text-sage-600" /> 意見回饋與問題回報
+                </div>
+                <div className="text-[11px] text-charcoal-500">遇到問題或許願新功能，10 秒直送開發者</div>
               </div>
-              <div className="font-mono text-[11px] text-charcoal-500">{SHARE_ARK_URL}</div>
+              <button
+                onClick={() => setFeedbackModalOpen(true)}
+                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border border-mist-300 bg-white px-3 py-1.5 text-xs font-extrabold text-charcoal-900 hover:bg-mist-100 dark:border-charcoal-600 dark:bg-charcoal-900 dark:text-white"
+              >
+                寫回饋
+              </button>
             </div>
-            <button
-              onClick={() => setShareModalOpen(true)}
-              className="inline-flex items-center gap-1 rounded-xl bg-charcoal-900 px-3 py-1.5 text-xs font-extrabold text-white dark:bg-white dark:text-charcoal-900"
-            >
-              分享 <ExternalLink className="h-3 w-3" />
-            </button>
+
+            <div className="flex items-center justify-between rounded-2xl border border-mist-200 bg-mist-50 px-4 py-3 dark:border-charcoal-700 dark:bg-charcoal-800">
+              <div>
+                <div className="flex items-center gap-1 text-xs font-extrabold text-charcoal-900 dark:text-white">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-sage-600" /> 分享給好友 / 邀請伴侶
+                </div>
+                <div className="font-mono text-[11px] text-charcoal-500">{SHARE_ARK_URL}</div>
+              </div>
+              <button
+                onClick={() => setShareModalOpen(true)}
+                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl bg-charcoal-900 px-3 py-1.5 text-xs font-extrabold text-white dark:bg-white dark:text-charcoal-900"
+              >
+                分享 <ExternalLink className="h-3 w-3" />
+              </button>
+            </div>
           </div>
         </div>
       </div>

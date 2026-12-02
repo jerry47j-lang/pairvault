@@ -6,9 +6,11 @@ import {
   EyeOff,
   HelpCircle,
   Home,
+  MessageSquare,
   Moon,
   Plus,
   RotateCcw,
+  Search,
   Settings,
   Share2,
   Sun,
@@ -31,6 +33,8 @@ import { RecurringModal } from './components/RecurringModal';
 import { QuickAddModal } from './components/QuickAddModal';
 import { ShareArkModal } from './components/ShareArkModal';
 import { SettlementModal } from './components/SettlementModal';
+import { FeedbackModal } from './components/FeedbackModal';
+import { WalletLeakModal } from './components/WalletLeakModal';
 import { BrandMark } from './components/BrandMark';
 import { UserAvatar } from './components/UserAvatar';
 import { HomeView } from './views/HomeView';
@@ -59,6 +63,10 @@ const AppShell: React.FC = () => {
     openQuickAdd,
     setShareModalOpen,
     setTourOpen,
+    feedbackModalOpen,
+    setFeedbackModalOpen,
+    walletLeakModalOpen,
+    setWalletLeakModalOpen,
     markAllNotificationsRead,
     toast,
     dismissToast,
@@ -166,6 +174,12 @@ const AppShell: React.FC = () => {
           >
             <Share2 className="h-3.5 w-3.5" /> 分享給朋友 / 邀請
           </button>
+          <button
+            onClick={() => setWalletLeakModalOpen(true)}
+            className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-sage-200 bg-sage-100/60 py-2 text-xs font-extrabold text-sage-700 hover:bg-sage-100 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300"
+          >
+            <Search className="h-3.5 w-3.5" /> 錢包抓漏器
+          </button>
         </div>
       </aside>
 
@@ -214,6 +228,15 @@ const AppShell: React.FC = () => {
               >
                 <HelpCircle className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">怎麼用</span>
+              </button>
+
+              <button
+                onClick={() => setFeedbackModalOpen(true)}
+                title="意見回饋 / 問題回報"
+                className="inline-flex items-center gap-1 rounded-xl border border-mist-200 bg-white px-2 py-1.5 text-xs font-bold text-charcoal-700 hover:bg-mist-100 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-slate-200 sm:px-2.5"
+              >
+                <MessageSquare className="h-3.5 w-3.5 text-sage-600 dark:text-emerald-400" />
+                <span className="hidden sm:inline">回饋</span>
               </button>
 
               {!state.household.isSoloMode && (
@@ -374,6 +397,8 @@ const AppShell: React.FC = () => {
       <QuickAddModal />
       <ShareArkModal />
       <SettlementModal />
+      <FeedbackModal open={feedbackModalOpen} onClose={() => setFeedbackModalOpen(false)} />
+      <WalletLeakModal open={walletLeakModalOpen} onClose={() => setWalletLeakModalOpen(false)} />
 
       {/* Lightweight Top Toast (short 1.8s, never blocks bottom controls, tap to dismiss) */}
       {toast && (

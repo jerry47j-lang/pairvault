@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { PiggyBank, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { playPebblePop } from '../utils/soundFx';
+import { parseNumericInput, sanitizeNumericInput } from '../utils/numberInput';
 import { MoneyText } from './MoneyText';
 
 /**
@@ -23,7 +24,7 @@ export const GoalDepositModal: React.FC = () => {
 
   if (!goal) return null;
 
-  const parsedAmount = Number(amountInput) || 0;
+  const parsedAmount = parseNumericInput(amountInput);
   const remaining = Math.max(0, goal.targetAmount - goal.currentAmount);
   const currentPct = Math.min(100, Math.round((goal.currentAmount / goal.targetAmount) * 100));
   const previewPct = Math.min(
@@ -95,15 +96,23 @@ export const GoalDepositModal: React.FC = () => {
                 NT$
               </span>
               <input
-                type="number"
+                type="text"
                 inputMode="numeric"
                 autoFocus
-                min={1}
                 value={amountInput}
-                onChange={(e) => setAmountInput(e.target.value)}
+                onChange={(e) => setAmountInput(sanitizeNumericInput(e.target.value))}
                 placeholder="例如 800"
-                className="w-full rounded-2xl border border-mist-300 bg-white py-3 pl-12 pr-4 text-xl font-extrabold tabular-nums text-charcoal-900 outline-none focus:border-charcoal-900 dark:border-charcoal-600 dark:bg-charcoal-800 dark:text-white"
+                className="w-full rounded-2xl border border-mist-300 bg-white py-3 pl-12 pr-14 text-xl font-extrabold tabular-nums text-charcoal-900 outline-none focus:border-charcoal-900 dark:border-charcoal-600 dark:bg-charcoal-800 dark:text-white"
               />
+              {amountInput !== '' && (
+                <button
+                  type="button"
+                  onClick={() => setAmountInput('')}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-mist-200 px-2 py-0.5 text-[10px] font-bold text-charcoal-600 hover:bg-mist-300 dark:bg-charcoal-700 dark:text-slate-300"
+                >
+                  清空
+                </button>
+              )}
             </div>
           </div>
 

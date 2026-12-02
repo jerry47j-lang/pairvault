@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Sparkles, Wallet, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { filterBySpace } from '../utils/financeEngine';
+import { parseNumericInput, sanitizeNumericInput } from '../utils/numberInput';
 
 /**
  * Anti-OCD Superpower #1: Payday First-Save Ritual ("發薪先存，剩下安心花")
@@ -10,22 +11,25 @@ export const PaydayRitualModal: React.FC = () => {
   const { state, paydayModalOpen, setPaydayModalOpen, runPaydayRitual } = useApp();
   const visibleGoals = filterBySpace(state.goals, state.activeView, state.activeUserId);
 
-  const [salary, setSalary] = useState(60000);
+  const [salaryStr, setSalaryStr] = useState('60000');
   const [toGoalId, setToGoalId] = useState('');
-  const [toGoalAmount, setToGoalAmount] = useState(12000);
-  const [toSharedPoolAmount, setToSharedPoolAmount] = useState(18000);
+  const [toGoalStr, setToGoalStr] = useState('12000');
+  const [toSharedStr, setToSharedStr] = useState('18000');
 
   useEffect(() => {
     if (paydayModalOpen) {
       setToGoalId(visibleGoals[0]?.id ?? '');
-      setToSharedPoolAmount(
-        state.household.isSoloMode || state.activeView === 'personal' ? 0 : 18000
+      setToSharedStr(
+        state.household.isSoloMode || state.activeView === 'personal' ? '' : '18000'
       );
     }
   }, [paydayModalOpen, state.activeView, state.household.isSoloMode]);
 
   if (!paydayModalOpen) return null;
 
+  const salary = parseNumericInput(salaryStr);
+  const toGoalAmount = parseNumericInput(toGoalStr);
+  const toSharedPoolAmount = parseNumericInput(toSharedStr);
   const leftToSpend = Math.max(0, salary - toGoalAmount - toSharedPoolAmount);
 
   const handleConfirm = (e: React.FormEvent) => {
@@ -71,9 +75,11 @@ export const PaydayRitualModal: React.FC = () => {
               1. 本月入帳薪資
             </label>
             <input
-              type="number"
-              value={salary}
-              onChange={(e) => setSalary(Math.max(0, Number(e.target.value) || 0))}
+              type="text"
+              inputMode="numeric"
+              value={salaryStr}
+              placeholder="例如 50000"
+              onChange={(e) => setSalaryStr(sanitizeNumericInput(e.target.value))}
               className="mt-1 w-full rounded-xl border border-mist-200 bg-mist-50 px-3.5 py-2.5 text-base font-extrabold tabular-nums text-charcoal-900 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
             />
           </div>
@@ -84,9 +90,11 @@ export const PaydayRitualModal: React.FC = () => {
                 2. 先存進夢想目標
               </label>
               <input
-                type="number"
-                value={toGoalAmount}
-                onChange={(e) => setToGoalAmount(Math.max(0, Number(e.target.value) || 0))}
+                type="text"
+                inputMode="numeric"
+                value={toGoalStr}
+                placeholder="0"
+                onChange={(e) => setToGoalStr(sanitizeNumericInput(e.target.value))}
                 className="mt-1 w-full rounded-xl border border-mist-200 bg-mist-50 px-3 py-2 text-sm font-extrabold tabular-nums text-charcoal-900 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
               />
             </div>
@@ -116,12 +124,14 @@ export const PaydayRitualModal: React.FC = () => {
           {!state.household.isSoloMode && (
             <div>
               <label className="block text-[11px] font-bold text-charcoal-500">
-                3. 撥進「我們家共用帳戶」（不撥可填 0）
+                3. 撥進「我們家共用帳戶」（不撥可留空）
               </label>
               <input
-                type="number"
-                value={toSharedPoolAmount}
-                onChange={(e) => setToSharedPoolAmount(Math.max(0, Number(e.target.value) || 0))}
+                type="text"
+                inputMode="numeric"
+                value={toSharedStr}
+                placeholder="0"
+                onChange={(e) => setToSharedStr(sanitizeNumericInput(e.target.value))}
                 className="mt-1 w-full rounded-xl border border-mist-200 bg-mist-50 px-3.5 py-2 text-sm font-extrabold tabular-nums text-charcoal-900 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
               />
             </div>
