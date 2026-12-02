@@ -19,6 +19,7 @@ import {
   toTWD,
 } from '../utils/financeEngine';
 import { EChartBox } from '../components/EChartBox';
+import { GuideBubble } from '../components/GuideBubble';
 import { InfoTip } from '../components/InfoTip';
 import { MoneyText } from '../components/MoneyText';
 import { ServiceBadge } from '../components/ServiceBadge';
@@ -89,6 +90,8 @@ export const HomeView: React.FC = () => {
     setRecurringModalOpen,
     deleteRecurring,
     contributeGoal,
+    welcomeBannerVisible,
+    dismissWelcomeBanner,
   } = useApp();
 
   const { activeView, activeUserId, partners, categories, darkMode } = state;
@@ -181,6 +184,19 @@ export const HomeView: React.FC = () => {
 
   return (
     <div className="space-y-7 animate-fade-in">
+      {/* Seamless Post-Onboarding Gentle Welcome Bubble (1-click dismiss) */}
+      {welcomeBannerVisible && (
+        <GuideBubble
+          message={
+            <>
+              🎉 <strong>設定完成，歡迎來到你的專屬空間！</strong>首頁已經照 <strong>01 → 04</strong> 排好順序：先看資產、再看本月收支、隨時存點小錢進夢想。哪裡看不懂，點旁邊的 <strong>「?」</strong> 馬上告訴你！
+            </>
+          }
+          onDismiss={dismissWelcomeBanner}
+          dismissLabel="我知道了，開始使用"
+        />
+      )}
+
       {/* STEP 01: WHERE WE STAND RIGHT NOW (Total Assets + 2 Clear Actions) */}
       <section>
         <StepHeader

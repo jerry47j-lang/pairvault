@@ -43,6 +43,9 @@ interface AppContextValue {
   shiftSelectedMonth: (delta: number) => void;
   recurringModalOpen: boolean;
   setRecurringModalOpen: (open: boolean) => void;
+  welcomeBannerVisible: boolean;
+  dismissWelcomeBanner: () => void;
+  reopenOnboarding: () => void;
   shareModalOpen: boolean;
   setShareModalOpen: (open: boolean) => void;
   settlementModalOpen: boolean;
@@ -168,6 +171,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [quickAddPresetDate, setQuickAddPresetDate] = useState<string | null>(null);
   const [selectedMonth, setSelectedMonth] = useState<string>(() => new Date().toISOString().slice(0, 7));
   const [recurringModalOpen, setRecurringModalOpen] = useState(false);
+  const [welcomeBannerVisible, setWelcomeBannerVisible] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [settlementModalOpen, setSettlementModalOpen] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
@@ -293,8 +297,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     );
     next.household.isSoloMode = params.isSolo;
     setState(next);
-    showToast('✨ 專屬質感理財空間已建立並自動存檔於本機！');
+    setWelcomeBannerVisible(true);
+    setActiveTabRaw('home');
+    showToast('✨ 專屬質感理財空間已準備好！');
   };
+
+  const dismissWelcomeBanner = () => setWelcomeBannerVisible(false);
+  const reopenOnboarding = () =>
+    setState((prev) => ({ ...prev, hasCompletedOnboarding: false }));
 
   const resetToDemo = () => {
     const demo = createDemoState();
@@ -796,6 +806,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         shiftSelectedMonth,
         recurringModalOpen,
         setRecurringModalOpen,
+        welcomeBannerVisible,
+        dismissWelcomeBanner,
+        reopenOnboarding,
         shareModalOpen,
         setShareModalOpen,
         settlementModalOpen,

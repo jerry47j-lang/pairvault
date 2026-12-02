@@ -17,7 +17,7 @@ import { useApp } from '../context/AppContext';
  * One clear concept per page, concrete everyday examples, zero finance jargon!
  */
 export const GuidedTourModal: React.FC = () => {
-  const { tourOpen, setTourOpen, setCheckInModalOpen } = useApp();
+  const { tourOpen, setTourOpen, setCheckInModalOpen, reopenOnboarding } = useApp();
   const [page, setPage] = useState<0 | 1 | 2>(0);
 
   if (!tourOpen) return null;
@@ -66,7 +66,7 @@ export const GuidedTourModal: React.FC = () => {
         </div>
 
         <div className="p-5 sm:p-6">
-          {/* PAGE 1: Personal vs Shared explained like two physical wallets */}
+          {/* PAGE 1 */}
           {page === 0 && (
             <div className="space-y-3.5">
               <p className="text-xs leading-relaxed text-charcoal-600 dark:text-slate-300">
@@ -105,7 +105,7 @@ export const GuidedTourModal: React.FC = () => {
             </div>
           )}
 
-          {/* PAGE 2: No daily logging — just 2 simple habits */}
+          {/* PAGE 2 */}
           {page === 1 && (
             <div className="space-y-3.5">
               <p className="text-xs leading-relaxed text-charcoal-600 dark:text-slate-300">
@@ -115,7 +115,7 @@ export const GuidedTourModal: React.FC = () => {
               <div className="rounded-2xl border border-mist-200 bg-mist-50 p-4 dark:border-charcoal-700 dark:bg-charcoal-800/70">
                 <div className="flex items-center gap-2 text-sm font-extrabold text-charcoal-900 dark:text-white">
                   <Wallet className="h-4 w-4 text-sage-600" />
-                  第 1 件事：領薪水時「先存再花」
+                  第 1 件事：領薪水時「發薪日分配」
                 </div>
                 <p className="mt-1.5 text-xs leading-relaxed text-charcoal-600 dark:text-slate-300">
                   例如領到 <strong>50,000 元</strong>，先把 <strong>10,000 元</strong>放進夢想、<strong>15,000 元</strong>留給家用。
@@ -130,13 +130,13 @@ export const GuidedTourModal: React.FC = () => {
                   第 2 件事：月底「更新目前餘額」
                 </div>
                 <p className="mt-1.5 text-xs leading-relaxed text-charcoal-600 dark:text-slate-300">
-                  就像打開存錢筒數一下現在剩多少——瞄一眼網銀，把 App 裡的數字<strong>直接改成現在的真實餘額覆蓋過去</strong>就好。中間花掉的小零錢系統自動幫你算，再也不用翻發票！
+                  就像打開存錢筒數一下現在剩多少——瞄一眼網銀，把 App 裡的數字<strong>直接改成現在的真實餘額覆蓋過去</strong>就好，完全不會弄亂本月收入！
                 </p>
               </div>
             </div>
           )}
 
-          {/* PAGE 3: Daily micro-saving & flexible dream deposits */}
+          {/* PAGE 3 */}
           {page === 2 && (
             <div className="space-y-3.5">
               <p className="text-xs leading-relaxed text-charcoal-600 dark:text-slate-300">
@@ -227,6 +227,18 @@ export const GuidedTourModal: React.FC = () => {
               className="mt-2.5 w-full text-center text-[11px] font-bold text-sage-600 hover:underline dark:text-emerald-400"
             >
               現在就試試「更新目前餘額」→
+            </button>
+          )}
+
+          {page === 2 && (
+            <button
+              onClick={() => {
+                handleClose();
+                reopenOnboarding();
+              }}
+              className="mt-2.5 w-full text-center text-[11px] font-bold text-charcoal-500 underline hover:text-charcoal-900 dark:text-slate-400"
+            >
+              想重新體驗「邊聊邊設定」引導流程？點這裡 →
             </button>
           )}
         </div>
