@@ -166,15 +166,15 @@ const AppShell: React.FC = () => {
       {/* Main Content */}
       <div className="flex min-h-screen flex-col lg:pl-60">
         <header className="sticky top-0 z-20 border-b border-mist-200/80 bg-mist-50/85 backdrop-blur-xl dark:border-charcoal-800 dark:bg-charcoal-950/85">
-          <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
+          <div className="mx-auto flex max-w-5xl items-center justify-between gap-1.5 px-3 py-2.5 sm:gap-2 sm:px-6 sm:py-3">
             {/* Simple 2-Pocket Capsule Switcher (or pure solo badge in solo mode!) */}
             {state.household.isSoloMode ? (
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-mist-200/75 px-3.5 py-1.5 text-xs font-extrabold text-charcoal-900 dark:bg-charcoal-800 dark:text-white">
-                <User className="h-3.5 w-3.5" />
-                <span>{state.partners.me.name} 的個人空間</span>
+              <div className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-mist-200/75 px-3 py-1.5 text-xs font-extrabold text-charcoal-900 dark:bg-charcoal-800 dark:text-white">
+                <User className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{state.partners.me.name} 的個人空間</span>
               </div>
             ) : (
-              <div className="flex items-center gap-1 rounded-full bg-mist-200/75 p-1 dark:bg-charcoal-800">
+              <div className="flex shrink-0 items-center gap-0.5 rounded-full bg-mist-200/75 p-1 dark:bg-charcoal-800 sm:gap-1">
                 {spaceTabs.map((t) => {
                   const Icon = t.icon;
                   const active = state.activeView === t.id || (t.id === 'shared' && state.activeView === 'combined');
@@ -182,13 +182,13 @@ const AppShell: React.FC = () => {
                     <button
                       key={t.id}
                       onClick={() => setActiveView(t.id)}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-extrabold transition-all duration-200 ${
+                      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-extrabold transition-all duration-200 sm:gap-1.5 sm:px-4 ${
                         active
                           ? 'bg-charcoal-900 text-white shadow-sm dark:bg-white dark:text-charcoal-900'
                           : 'text-charcoal-600 hover:text-charcoal-900 dark:text-slate-400 dark:hover:text-white'
                       }`}
                     >
-                      <Icon className="h-3.5 w-3.5" />
+                      <Icon className="hidden h-3.5 w-3.5 sm:block" />
                       <span>{t.label}</span>
                     </button>
                   );
@@ -197,11 +197,11 @@ const AppShell: React.FC = () => {
             )}
 
             {/* Right Controls */}
-            <div className="flex items-center gap-1">
+            <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
               <button
                 onClick={() => setTourOpen(true)}
                 title="怎麼用？打開 3 步新手導覽"
-                className="inline-flex items-center gap-1 rounded-xl border border-mist-200 bg-white px-2.5 py-1.5 text-xs font-bold text-charcoal-700 hover:bg-mist-100 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-slate-200"
+                className="inline-flex items-center gap-1 rounded-xl border border-mist-200 bg-white px-2 py-1.5 text-xs font-bold text-charcoal-700 hover:bg-mist-100 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-slate-200 sm:px-2.5"
               >
                 <HelpCircle className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">怎麼用</span>
@@ -210,17 +210,18 @@ const AppShell: React.FC = () => {
               {!state.household.isSoloMode && (
                 <button
                   onClick={() => setActiveUserId(state.activeUserId === 'me' ? 'partner' : 'me')}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-mist-200 bg-white px-2.5 py-1.5 text-xs font-bold text-charcoal-700 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white lg:hidden"
+                  title={`目前視角：${state.partners[state.activeUserId].name}（點此切換）`}
+                  className="inline-flex items-center gap-1 rounded-xl border border-mist-200 bg-white px-1.5 py-1 text-xs font-bold text-charcoal-700 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white lg:hidden"
                 >
                   <UserAvatar id={state.activeUserId} name={state.partners[state.activeUserId].name} size="xs" />
-                  <span>{state.partners[state.activeUserId].name}</span>
+                  <span className="hidden xs:inline sm:inline">{state.partners[state.activeUserId].name}</span>
                 </button>
               )}
 
               <button
                 onClick={togglePrivacyBlur}
                 title="隱藏金額（快捷鍵 H）"
-                className={`rounded-xl p-2 transition ${
+                className={`rounded-xl p-1.5 transition sm:p-2 ${
                   state.privacyBlur
                     ? 'bg-charcoal-900 text-white dark:bg-white dark:text-charcoal-900'
                     : 'text-charcoal-500 hover:bg-mist-200/70 dark:text-slate-400 dark:hover:bg-charcoal-800'
@@ -232,7 +233,7 @@ const AppShell: React.FC = () => {
               <button
                 onClick={toggleDarkMode}
                 title="切換淺灰 / 深灰模式"
-                className="rounded-xl p-2 text-charcoal-500 hover:bg-mist-200/70 dark:text-slate-400 dark:hover:bg-charcoal-800"
+                className="rounded-xl p-1.5 text-charcoal-500 hover:bg-mist-200/70 dark:text-slate-400 dark:hover:bg-charcoal-800 sm:p-2"
               >
                 {state.darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </button>
@@ -240,7 +241,7 @@ const AppShell: React.FC = () => {
               <button
                 onClick={() => setActiveTab(activeTab === 'settings' ? 'home' : 'settings')}
                 title="設定與匯入"
-                className={`rounded-xl p-2 transition ${
+                className={`rounded-xl p-1.5 transition sm:p-2 ${
                   activeTab === 'settings'
                     ? 'bg-charcoal-900 text-white dark:bg-white dark:text-charcoal-900'
                     : 'text-charcoal-500 hover:bg-mist-200/70 dark:text-slate-400 dark:hover:bg-charcoal-800'
@@ -255,7 +256,7 @@ const AppShell: React.FC = () => {
                     setNotifOpen((v) => !v);
                     if (!notifOpen) markAllNotificationsRead();
                   }}
-                  className="relative rounded-xl p-2 text-charcoal-500 hover:bg-mist-200/70 dark:text-slate-400 dark:hover:bg-charcoal-800"
+                  className="relative rounded-xl p-1.5 text-charcoal-500 hover:bg-mist-200/70 dark:text-slate-400 dark:hover:bg-charcoal-800 sm:p-2"
                 >
                   <Bell className="h-4 w-4" />
                   {unreadCount > 0 && (
