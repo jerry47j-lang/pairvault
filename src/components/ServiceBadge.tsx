@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, Wifi, Zap, CreditCard, Sparkles } from 'lucide-react';
+import { Home, Zap, CreditCard, Sparkles } from 'lucide-react';
 
 interface ServiceBadgeProps {
   name: string;
@@ -72,12 +72,16 @@ export const ServiceBadge: React.FC<ServiceBadgeProps> = ({ name, className = 'h
     );
   }
 
-  if (lower.includes('中華電信') || lower.includes('光世代') || lower.includes('網路') || lower.includes('wifi')) {
+  if (lower.includes('中華電信') || lower.includes('電信') || lower.includes('光世代') || lower.includes('網路') || lower.includes('wifi')) {
     return (
       <div
-        className={`flex shrink-0 items-center justify-center rounded-2xl bg-mist-100 text-charcoal-800 dark:bg-charcoal-800 dark:text-slate-200 ${className}`}
+        className={`flex shrink-0 items-center justify-center rounded-2xl border border-mist-200 bg-mist-100 text-charcoal-800 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-slate-200 ${className}`}
       >
-        <Wifi className="h-4.5 w-4.5" />
+        <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="6" y="2.5" width="12" height="19" rx="2.5" />
+          <path d="M10.5 5.5h3" />
+          <circle cx="12" cy="18" r="0.8" fill="currentColor" />
+        </svg>
       </div>
     );
   }

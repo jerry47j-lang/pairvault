@@ -132,7 +132,7 @@ export const GuidedTourModal: React.FC = () => {
                   第 2 件事：月底「更新目前餘額」
                 </div>
                 <p className="mt-1.5 text-xs leading-relaxed text-charcoal-600 dark:text-slate-300">
-                  就像打開存錢筒數一下現在剩多少——瞄一眼網銀，把 App 裡的數字<strong>直接改成現在的真實餘額覆蓋過去</strong>就好，完全不會弄亂本月收入！
+                  就像打開存錢筒數一下現在剩多少。只要瞄一眼網銀，把 App 裡的數字<strong>直接改成現在的真實餘額覆蓋過去</strong>就好，完全不會弄亂本月收入！
                 </p>
               </div>
             </div>

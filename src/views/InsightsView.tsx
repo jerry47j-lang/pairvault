@@ -13,6 +13,20 @@ import { InfoTip } from '../components/InfoTip';
 import { MoneyText } from '../components/MoneyText';
 import { AiCfoView } from './AiCfoView';
 
+const LINEART_COVERS = [
+  { id: 'savings', label: '通用存錢', src: './lineart-savings.jpg' },
+  { id: 'travel', label: '旅行探索', src: './lineart-travel.jpg' },
+  { id: 'home', label: '理想小家', src: './lineart-home.jpg' },
+  { id: 'duo', label: '共同目標', src: './lineart-duo.jpg' },
+];
+
+function inferGoalCover(name: string): string {
+  if (/旅|出國|機票|日本|東京|歐洲|度假/.test(name)) return './lineart-travel.jpg';
+  if (/家|房|租|裝潢|家具/.test(name)) return './lineart-home.jpg';
+  if (/結婚|雙人|我們|伴侶/.test(name)) return './lineart-duo.jpg';
+  return './lineart-savings.jpg';
+}
+
 export const InsightsView: React.FC = () => {
   const {
     state,
@@ -26,7 +40,8 @@ export const InsightsView: React.FC = () => {
   const [innerTab, setInnerTab] = useState<'flow' | 'ai'>('flow');
   const [showNewGoal, setShowNewGoal] = useState(false);
   const [goalName, setGoalName] = useState('');
-  const [goalEmoji, setGoalEmoji] = useState('🏖️');
+  const [goalCover, setGoalCover] = useState('./lineart-savings.jpg');
+  const [coverManuallyPicked, setCoverManuallyPicked] = useState(false);
   const [goalTarget, setGoalTarget] = useState(100000);
   const [editingGoalId, setEditingGoalId] = useState<string | null>(null);
   const [editGoalName, setEditGoalName] = useState('');
@@ -99,7 +114,8 @@ export const InsightsView: React.FC = () => {
       ownerId: activeUserId,
       scope: activeView === 'personal' ? 'personal' : 'shared',
       name: goalName.trim(),
-      emoji: goalEmoji,
+      emoji: '◎',
+      coverImage: goalCover,
       targetAmount: goalTarget,
       currentAmount: 0,
       meContributed: 0,
@@ -109,6 +125,8 @@ export const InsightsView: React.FC = () => {
       accentColor: '#5C7668',
     });
     setGoalName('');
+    setCoverManuallyPicked(false);
+    setGoalCover('./lineart-savings.jpg');
     setShowNewGoal(false);
   };
 
@@ -234,37 +252,65 @@ export const InsightsView: React.FC = () => {
               {showNewGoal && (
                 <form
                   onSubmit={handleCreateGoal}
-                  className="mt-3 space-y-2.5 rounded-2xl border border-mist-200 bg-mist-50/90 p-3.5 dark:border-charcoal-700 dark:bg-charcoal-800/80"
+                  className="mt-3 space-y-3 rounded-2xl border border-mist-200 bg-mist-50/90 p-3.5 dark:border-charcoal-700 dark:bg-charcoal-800/80"
                 >
                   <div className="text-[11px] font-extrabold text-charcoal-700 dark:text-slate-200">
                     建立新的夢想存錢罐
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <input
-                      value={goalEmoji}
-                      onChange={(e) => setGoalEmoji(e.target.value)}
-                      aria-label="圖示"
-                      className="w-12 rounded-xl border border-mist-200 bg-white px-2 py-1.5 text-center dark:border-charcoal-700 dark:bg-charcoal-900"
-                    />
-                    <input
                       value={goalName}
-                      onChange={(e) => setGoalName(e.target.value)}
-                      placeholder="夢想名稱（如：日本旅行）"
-                      className="min-w-[140px] flex-1 rounded-xl border border-mist-200 bg-white px-3 py-1.5 text-xs dark:border-charcoal-700 dark:bg-charcoal-900 dark:text-white"
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        setGoalName(v);
+                        if (!coverManuallyPicked) setGoalCover(inferGoalCover(v));
+                      }}
+                      placeholder="夢想名稱（如：換新筆電、出國旅行）"
+                      className="min-w-[160px] flex-1 rounded-xl border border-mist-200 bg-white px-3 py-1.5 text-xs font-bold dark:border-charcoal-700 dark:bg-charcoal-900 dark:text-white"
                     />
                     <input
                       type="number"
                       value={goalTarget}
                       onChange={(e) => setGoalTarget(Number(e.target.value))}
                       placeholder="目標總金額"
-                      className="w-28 rounded-xl border border-mist-200 bg-white px-3 py-1.5 text-xs tabular-nums dark:border-charcoal-700 dark:bg-charcoal-900 dark:text-white"
+                      className="w-28 rounded-xl border border-mist-200 bg-white px-3 py-1.5 text-xs font-extrabold tabular-nums dark:border-charcoal-700 dark:bg-charcoal-900 dark:text-white"
                     />
                     <button
                       type="submit"
-                      className="rounded-xl bg-charcoal-900 px-4 py-1.5 text-xs font-extrabold text-white dark:bg-white dark:text-charcoal-900"
+                      className="whitespace-nowrap rounded-xl bg-charcoal-900 px-4 py-1.5 text-xs font-extrabold text-white dark:bg-white dark:text-charcoal-900"
                     >
                       建立夢想
                     </button>
+                  </div>
+
+                  {/* 4-Style Unified Line-Art Cover Picker */}
+                  <div>
+                    <div className="mb-1.5 text-[10px] font-bold text-charcoal-500">
+                      挑選搭配的極簡線條插畫（系統也會依名稱自動配對）：
+                    </div>
+                    <div className="grid grid-cols-4 gap-2">
+                      {LINEART_COVERS.map((c) => {
+                        const active = goalCover === c.src;
+                        return (
+                          <button
+                            key={c.id}
+                            type="button"
+                            onClick={() => {
+                              setGoalCover(c.src);
+                              setCoverManuallyPicked(true);
+                            }}
+                            className={`overflow-hidden rounded-xl border bg-[#F3F1EC] p-1 text-center transition ${
+                              active
+                                ? 'border-charcoal-900 ring-2 ring-charcoal-900/20 dark:border-white'
+                                : 'border-mist-200 opacity-75 hover:opacity-100 dark:border-charcoal-700'
+                            }`}
+                          >
+                            <img src={c.src} alt={c.label} className="mx-auto h-10 w-full object-contain" />
+                            <div className="mt-0.5 text-[10px] font-bold text-[#22252A]">{c.label}</div>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </form>
               )}

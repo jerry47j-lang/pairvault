@@ -3,12 +3,9 @@ import {
   Award,
   ChevronLeft,
   ChevronRight,
-  PiggyBank,
   Plus,
   Share2,
-  Sparkles,
   Trash2,
-  Wallet,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import {
@@ -24,35 +21,52 @@ import { MoneyText } from '../components/MoneyText';
 import { ServiceBadge } from '../components/ServiceBadge';
 import { UserAvatar } from '../components/UserAvatar';
 
-const CircularGoalRing: React.FC<{ pct: number }> = ({ pct }) => {
-  const clamped = Math.min(100, Math.max(0, pct));
-  const r = 26;
-  const c = 2 * Math.PI * r;
-  const offset = c - (clamped / 100) * c;
+/* Bespoke 1.8px Architectural Vector Icons (Zero Emojis!) */
+const BalanceSlidersIcon: React.FC<{ className?: string }> = ({ className = 'h-3.5 w-3.5' }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4 7h11" />
+    <circle cx="18" cy="7" r="2.5" />
+    <path d="M20 17H9" />
+    <circle cx="6" cy="17" r="2.5" />
+  </svg>
+);
 
-  return (
-    <div className="relative flex h-18 w-18 items-center justify-center rounded-full bg-charcoal-950/55 shadow-lg backdrop-blur-md">
-      <svg className="h-18 w-18 -rotate-90" viewBox="0 0 68 68">
-        <circle cx="34" cy="34" r={r} fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="4.5" />
-        <circle
-          cx="34"
-          cy="34"
-          r={r}
-          fill="none"
-          stroke={clamped >= 100 ? '#A7F3D0' : '#FAF9F6'}
-          strokeWidth="4.5"
-          strokeLinecap="round"
-          strokeDasharray={c}
-          strokeDashoffset={offset}
-          className="transition-all duration-700"
-        />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
-        <span className="text-sm font-extrabold leading-none tabular-nums">{clamped}%</span>
-      </div>
-    </div>
-  );
-};
+const SplitTrayIcon: React.FC<{ className?: string }> = ({ className = 'h-3.5 w-3.5' }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="4" width="18" height="16" rx="3" />
+    <path d="M3 10h18" />
+    <path d="M12 10v10" />
+  </svg>
+);
+
+const LockBadgeIcon: React.FC<{ className?: string }> = ({ className = 'h-3 w-3' }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="4" y="11" width="16" height="10" rx="2" />
+    <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+  </svg>
+);
+
+const RoofBadgeIcon: React.FC<{ className?: string }> = ({ className = 'h-3 w-3' }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M3 10.5L12 3l9 7.5" />
+    <path d="M5 9.5V20h14V9.5" />
+  </svg>
+);
+
+const CoinSlotIcon: React.FC<{ className?: string }> = ({ className = 'h-3.5 w-3.5' }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="7" r="3" />
+    <path d="M6 14h12a2 2 0 0 1 2 2v2a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-2a2 2 0 0 1 2-2Z" />
+    <path d="M10 14h4" />
+  </svg>
+);
+
+const QUICK_BILL_PRESETS = [
+  { name: 'Netflix', amount: 390, billingDay: 12, categoryId: 'sub', isSubscription: true, sublabel: '$390 / 月' },
+  { name: 'Spotify', amount: 149, billingDay: 18, categoryId: 'sub', isSubscription: true, sublabel: '$149 / 月' },
+  { name: '房租', amount: 18000, billingDay: 5, categoryId: 'housing', isSubscription: false, sublabel: '每月 5 號' },
+  { name: '電信網路', amount: 799, billingDay: 15, categoryId: 'utilities', isSubscription: false, sublabel: '$799 / 月' },
+];
 
 const StepHeader: React.FC<{
   step: string;
@@ -86,6 +100,7 @@ export const HomeView: React.FC = () => {
     setDepositingGoalId,
     setSharingGoalId,
     setRecurringModalOpen,
+    addRecurring,
     deleteRecurring,
     contributeGoal,
     welcomeBannerVisible,
@@ -131,14 +146,29 @@ export const HomeView: React.FC = () => {
     return { income, expense, balance, savedPct, spentPct };
   }, [visibleTxs]);
 
+  const handleQuickAddBill = (preset: (typeof QUICK_BILL_PRESETS)[number]) => {
+    addRecurring({
+      ownerId: activeUserId,
+      scope: state.household.isSoloMode || isPersonal ? 'personal' : 'shared',
+      name: preset.name,
+      emoji: '',
+      amount: preset.amount,
+      currency: state.household.primaryCurrency,
+      billingDay: preset.billingDay,
+      cycle: 'monthly',
+      categoryId: preset.categoryId,
+      isSubscription: preset.isSubscription,
+    });
+  };
+
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Seamless Post-Onboarding Gentle Welcome Bubble (1-click dismiss) */}
+      {/* Seamless Post-Onboarding Gentle Welcome Bubble */}
       {welcomeBannerVisible && (
         <GuideBubble
           message={
             <>
-              🎉 <strong>設定完成！</strong>首頁照 <strong>01 → 04</strong> 排好了，哪裡不懂點旁邊的 <strong>「?」</strong> 馬上告訴你！
+              <strong>設定完成！</strong>首頁照 <strong>01 → 04</strong> 排好了，哪裡不懂點旁邊的 <strong>「?」</strong> 馬上告訴你。
             </>
           }
           onDismiss={dismissWelcomeBanner}
@@ -146,82 +176,149 @@ export const HomeView: React.FC = () => {
         />
       )}
 
-      {/* STEP 01: TOTAL ASSETS (Modern Tokyo Cover + Clean Avatar + 2 Balanced Buttons) */}
+      {/* STEP 01: BESPOKE ARCHITECTURAL PASSBOOK CARD (Distinct Solo Dark vs Shared Warm Stone!) */}
       <section>
         <StepHeader
           step="01"
           title={isPersonal ? '目前有多少錢' : '我們共同累積了多少錢'}
           tip="你所有銀行帳戶與現金的總和。點「更新目前餘額」可直接改成網銀現在的數字，不會影響本月收入。"
         />
-        <div className="home-card overflow-hidden rounded-[28px]">
-          <div className="relative h-28 w-full overflow-hidden bg-mist-200 sm:h-36">
-            <img
-              src="./home-hero.jpg"
-              alt="現代東京質感居家"
-              className="h-full w-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-charcoal-950/35 via-transparent to-transparent" />
-          </div>
 
-          <div className="relative z-10 flex flex-col items-center px-5 pb-5 pt-0 text-center">
-            <div className="-mt-6 flex items-center justify-center">
-              {isPersonal ? (
-                <div className="rounded-full bg-white p-1 shadow-home-card dark:bg-charcoal-900">
-                  <UserAvatar id={activeUserId} name={partners[activeUserId].name} size="md" />
+        {isPersonal ? (
+          /* Personal Card: Deep Matte Charcoal Architectural Passbook + Warm Ivory High-Contrast Badge */
+          <div
+            className="relative overflow-hidden rounded-[26px] p-5 text-white shadow-home-float sm:p-6"
+            style={{
+              backgroundColor: '#1F2227',
+              backgroundImage:
+                'radial-gradient(circle at 90% 15%, rgba(255,255,255,0.06), transparent 45%), linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)',
+              backgroundSize: '100% 100%, 22px 22px, 22px 22px',
+            }}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <UserAvatar id={activeUserId} name={partners[activeUserId].name} size="sm" />
+                <div className="truncate text-sm font-extrabold text-white">
+                  {partners[activeUserId].name} 的個人金庫
                 </div>
-              ) : (
-                <div className="flex items-center -space-x-2">
-                  <div className="rounded-full bg-white p-1 shadow-home-card dark:bg-charcoal-900">
-                    <UserAvatar id="me" name={partners.me.name} size="md" />
-                  </div>
-                  <div className="rounded-full bg-white p-1 shadow-home-card dark:bg-charcoal-900">
-                    <UserAvatar id="partner" name={partners.partner.name} size="md" />
-                  </div>
-                </div>
-              )}
+              </div>
+              <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#F3F1EC] px-2.5 py-1 text-[11px] font-extrabold text-[#22252A] shadow-sm">
+                <LockBadgeIcon />
+                僅自己可見
+              </span>
             </div>
 
             <button
+              type="button"
               onClick={() => setCheckInModalOpen(true)}
-              className="group mt-2 inline-flex flex-col items-center"
+              className="group mt-5 block text-left"
               title="點一下更新最新銀行餘額"
             >
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-charcoal-500 group-hover:text-charcoal-900 dark:text-slate-400">
-                {isPersonal ? '個人總資產' : '共同總資產'}
-                <span className="rounded bg-mist-100 px-1.5 py-0.5 text-[10px] font-bold text-charcoal-600 dark:bg-charcoal-800 dark:text-slate-300">
+              <div className="flex items-center gap-1.5 text-xs text-white/60 group-hover:text-white/85">
+                <span>個人目前總資產</span>
+                <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-bold text-white/80">
                   點此更新
                 </span>
-              </span>
-              <span className="mt-0.5 text-3xl font-extrabold tracking-tight text-charcoal-900 dark:text-white sm:text-4xl">
+              </div>
+              <div className="mt-1 text-3xl font-extrabold tracking-tight tabular-nums text-white sm:text-4xl">
                 <MoneyText amountTWD={nw.netWorth} />
-              </span>
+              </div>
             </button>
 
-            <div className="mt-4 grid w-full max-w-sm grid-cols-2 gap-2">
+            <div className="mt-5 grid grid-cols-2 gap-2">
               <button
                 onClick={() => setCheckInModalOpen(true)}
-                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border border-mist-200 bg-mist-50 px-3 py-2.5 text-xs font-extrabold text-charcoal-900 transition hover:border-charcoal-400 hover:bg-white active:scale-[0.98] dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
+                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border border-white/15 bg-white/10 px-3 py-2.5 text-xs font-extrabold text-white transition hover:bg-white/20 active:scale-[0.98]"
               >
-                <Sparkles className="h-3.5 w-3.5 shrink-0 text-sage-600 dark:text-emerald-400" /> 更新目前餘額
+                <BalanceSlidersIcon className="h-3.5 w-3.5 shrink-0" />
+                更新目前餘額
               </button>
-              <div className="flex items-center gap-1 rounded-2xl border border-mist-200 bg-mist-50 pr-1.5 transition hover:border-charcoal-400 hover:bg-white dark:border-charcoal-700 dark:bg-charcoal-800">
+              <div className="flex items-center gap-1 rounded-2xl border border-white/15 bg-white/10 pr-1.5 transition hover:bg-white/20">
                 <button
                   onClick={() => setPaydayModalOpen(true)}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap py-2.5 pl-2.5 text-xs font-extrabold text-charcoal-900 active:scale-[0.98] dark:text-white"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap py-2.5 pl-2.5 text-xs font-extrabold text-white active:scale-[0.98]"
                 >
-                  <Wallet className="h-3.5 w-3.5 shrink-0 text-charcoal-600 dark:text-slate-300" /> 發薪日分配
+                  <SplitTrayIcon className="h-3.5 w-3.5 shrink-0" />
+                  發薪日分配
                 </button>
                 <InfoTip
                   title="發薪日分配（每月按一次就好）"
-                  text="領薪水那天按一下：先決定這筆薪水要撥多少進夢想，剩下的生活費完全安心花、不用天天記帳。"
+                  text="領薪水那天按一下：先決定這筆薪水要撥多少進夢想，剩下的生活費完全安心花，不用天天記帳。"
                 />
               </div>
             </div>
           </div>
-        </div>
+        ) : (
+          /* Shared Card: Warm Architectural Stone Passbook + Deep Charcoal High-Contrast Badge */
+          <div
+            className="relative overflow-hidden rounded-[26px] border border-mist-300/80 p-5 text-charcoal-900 shadow-home-card dark:border-charcoal-700 sm:p-6"
+            style={{
+              backgroundColor: '#EAEAE4',
+              backgroundImage:
+                'radial-gradient(circle at 88% 16%, rgba(92,118,104,0.14), transparent 48%), linear-gradient(rgba(34,37,42,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(34,37,42,0.035) 1px, transparent 1px)',
+              backgroundSize: '100% 100%, 22px 22px, 22px 22px',
+            }}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <div className="flex shrink-0 -space-x-2">
+                  <UserAvatar id="me" name={partners.me.name} size="sm" />
+                  <UserAvatar id="partner" name={partners.partner.name} size="sm" />
+                </div>
+                <div className="truncate text-sm font-extrabold text-[#22252A]">
+                  {state.household.name}
+                </div>
+              </div>
+              <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#22252A] px-2.5 py-1 text-[11px] font-extrabold text-[#FAF9F6] shadow-sm">
+                <RoofBadgeIcon />
+                共同空間
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setCheckInModalOpen(true)}
+              className="group mt-5 block text-left"
+              title="點一下更新最新銀行餘額"
+            >
+              <div className="flex items-center gap-1.5 text-xs text-[#595F69] group-hover:text-[#22252A]">
+                <span>共同累積總資產</span>
+                <span className="rounded bg-white/80 px-1.5 py-0.5 text-[10px] font-bold text-[#22252A]">
+                  點此更新
+                </span>
+              </div>
+              <div className="mt-1 text-3xl font-extrabold tracking-tight tabular-nums text-[#22252A] sm:text-4xl">
+                <MoneyText amountTWD={nw.netWorth} />
+              </div>
+            </button>
+
+            <div className="mt-5 grid grid-cols-2 gap-2">
+              <button
+                onClick={() => setCheckInModalOpen(true)}
+                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border border-[#D8D7D0] bg-white/90 px-3 py-2.5 text-xs font-extrabold text-[#22252A] transition hover:bg-white active:scale-[0.98]"
+              >
+                <BalanceSlidersIcon className="h-3.5 w-3.5 shrink-0 text-sage-600" />
+                更新目前餘額
+              </button>
+              <div className="flex items-center gap-1 rounded-2xl border border-[#D8D7D0] bg-white/90 pr-1.5 transition hover:bg-white">
+                <button
+                  onClick={() => setPaydayModalOpen(true)}
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap py-2.5 pl-2.5 text-xs font-extrabold text-[#22252A] active:scale-[0.98]"
+                >
+                  <SplitTrayIcon className="h-3.5 w-3.5 shrink-0 text-[#50555E]" />
+                  發薪日分配
+                </button>
+                <InfoTip
+                  title="發薪日分配（每月按一次就好）"
+                  text="領薪水那天按一下：先決定這筆薪水要撥多少進夢想和共用金庫，剩下的生活費完全安心花，不用天天記帳。"
+                />
+              </div>
+            </div>
+          </div>
+        )}
       </section>
 
-      {/* STEP 02: SLEEK 3-COLUMN MONTHLY SUMMARY (Bulky empty donut removed!) */}
+      {/* STEP 02: SLEEK 3-COLUMN MONTHLY SUMMARY */}
       <section>
         <StepHeader
           step="02"
@@ -306,16 +403,16 @@ export const HomeView: React.FC = () => {
         </div>
       </section>
 
-      {/* STEP 03: DREAM GOALS + GENTLE STREAK + SHARE PROGRESS CARD + CRISP 4-CHAR QUICK SAVES */}
+      {/* STEP 03: DREAM GOALS WITH UNIFIED NORITAKE MONO-LINE ART + KA-CHING QUICK SAVES */}
       <section>
         <StepHeader
           step="03"
           title={isPersonal ? '夢想存錢罐' : '共同夢想'}
-          tip="幫想達成的目標設一個進度條！點「存錢進去」可輸入任何金額（如 800 元），點「分享進度卡」還能輸出隱藏金額的雜誌風美圖。"
+          tip="幫想達成的目標設一個進度條。點「存錢進去」可輸入任何金額（如 800 元），點「分享進度卡」還能輸出隱藏金額的雜誌風美圖。"
           badge={
             monthlySaveCount > 0 ? (
               <span className="shrink-0 whitespace-nowrap rounded-full bg-sage-100 px-2 py-0.5 text-[10px] font-extrabold text-sage-600 dark:bg-emerald-500/20 dark:text-emerald-300">
-                🌱 本月存 {monthlySaveCount} 次
+                本月存 {monthlySaveCount} 次
               </span>
             ) : undefined
           }
@@ -332,9 +429,9 @@ export const HomeView: React.FC = () => {
         {visibleGoals.length === 0 ? (
           <div className="home-card rounded-[26px] p-6 text-center">
             <img
-              src="./lineart-duo.jpg"
+              src="./lineart-savings.jpg"
               alt="建立第一個夢想"
-              className="mx-auto mb-2.5 h-24 w-32 rounded-2xl object-contain"
+              className="mx-auto mb-2.5 h-24 w-32 rounded-2xl bg-[#F3F1EC] object-contain"
             />
             <div className="text-sm font-extrabold text-charcoal-900 dark:text-white">
               還沒有進行中的夢想
@@ -352,30 +449,37 @@ export const HomeView: React.FC = () => {
               {visibleGoals.slice(0, 2).map((goal) => {
                 const pct = Math.min(100, Math.round((goal.currentAmount / goal.targetAmount) * 100));
                 const isComplete = goal.currentAmount >= goal.targetAmount;
-                const cover = goal.coverImage || './goal-tokyo.jpg';
+                const cover = goal.coverImage || './lineart-savings.jpg';
 
                 return (
                   <div
                     key={goal.id}
                     className="home-card group overflow-hidden rounded-[26px] transition duration-300 hover:shadow-home-float"
                   >
-                    <div className="relative h-36 w-full overflow-hidden bg-mist-200">
+                    {/* Clean Editorial Stone Paper Canvas for Unobstructed Mono-Line Illustration */}
+                    <div className="relative h-36 w-full overflow-hidden bg-[#F3F1EC]">
                       <img
                         src={cover}
                         alt={goal.name}
-                        className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                        className="h-full w-full object-contain py-2 transition duration-500 group-hover:scale-[1.03]"
                       />
-                      <div className="absolute inset-0 bg-charcoal-950/20" />
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <CircularGoalRing pct={pct} />
-                      </div>
+                      <span className="absolute left-3 top-3 rounded-full bg-[#22252A] px-2.5 py-1 text-xs font-extrabold tabular-nums text-white shadow-sm">
+                        {pct}%
+                      </span>
                       <button
                         type="button"
                         onClick={() => setSharingGoalId(goal.id)}
-                        className="absolute right-3 top-3 inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-extrabold text-charcoal-900 shadow-sm backdrop-blur transition hover:bg-white"
+                        className="absolute right-3 top-3 inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-mist-200 bg-white/95 px-2.5 py-1 text-[11px] font-extrabold text-charcoal-900 shadow-sm transition hover:bg-white"
                       >
                         <Share2 className="h-3 w-3" /> 分享進度卡
                       </button>
+                      {/* Clean bottom hairline progress bar */}
+                      <div className="absolute inset-x-0 bottom-0 h-1 bg-mist-200/90">
+                        <div
+                          className="h-full bg-sage-600 transition-all duration-700"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
                     </div>
 
                     <div className="flex items-center justify-between gap-2.5 p-4">
@@ -399,14 +503,14 @@ export const HomeView: React.FC = () => {
                           onClick={() => setCompletingGoalId(goal.id)}
                           className="shrink-0 whitespace-nowrap rounded-xl bg-sage-600 px-3 py-2 text-xs font-extrabold text-white shadow-sm hover:bg-sage-500"
                         >
-                          🎉 達標！
+                          達標！下一步
                         </button>
                       ) : (
                         <button
                           onClick={() => setDepositingGoalId(goal.id)}
-                          className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border border-mist-200 bg-mist-50 px-3 py-2 text-xs font-extrabold text-charcoal-900 transition hover:bg-charcoal-900 hover:text-white dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
+                          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-mist-200 bg-mist-50 px-3 py-2 text-xs font-extrabold text-charcoal-900 transition hover:bg-charcoal-900 hover:text-white dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
                         >
-                          <PiggyBank className="h-3.5 w-3.5" /> 存錢進去
+                          <CoinSlotIcon className="h-3.5 w-3.5" /> 存錢進去
                         </button>
                       )}
                     </div>
@@ -415,7 +519,7 @@ export const HomeView: React.FC = () => {
               })}
             </div>
 
-            {/* Integrated 10s Daily Quick-Save Strip — Crisp short labels that NEVER wrap! */}
+            {/* Integrated 10s Daily Quick-Save Strip (Triggers Ka-Ching Cash-Register Sound!) */}
             <div className="home-card rounded-[24px] p-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="truncate text-xs font-extrabold text-charcoal-900 dark:text-white">
@@ -476,7 +580,7 @@ export const HomeView: React.FC = () => {
                   <img
                     src={ag.coverImage}
                     alt={ag.name}
-                    className="h-11 w-14 shrink-0 rounded-xl object-cover"
+                    className="h-11 w-14 shrink-0 rounded-xl bg-[#F3F1EC] object-contain p-1"
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
@@ -496,38 +600,55 @@ export const HomeView: React.FC = () => {
         )}
       </section>
 
-      {/* STEP 04: UPCOMING FIXED BILLS (With Line-Art Empty State) */}
+      {/* STEP 04: IMMERSIVE FIXED BILLS (1-Tap Brand Presets when empty — Zero unrelated couple photo!) */}
       <section>
         <StepHeader
           step="04"
-          title="固定帳單"
+          title="固定帳單提醒"
           tip="記錄房租、電信費、Netflix、Spotify 等每月固定扣款，扣款前先提醒你不忘記。"
           action={
             <button
               onClick={() => setRecurringModalOpen(true)}
               className="inline-flex items-center gap-1 whitespace-nowrap rounded-xl border border-mist-200 bg-white px-2.5 py-1 text-xs font-bold text-charcoal-800 hover:border-charcoal-900 dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
             >
-              <Plus className="h-3.5 w-3.5" /> 新增帳單
+              <Plus className="h-3.5 w-3.5" /> 自訂帳單
             </button>
           }
         />
-        <div className="home-card rounded-[26px] p-5">
+        <div className="home-card rounded-[26px] p-4 sm:p-5">
           {upcomingRecurring.length === 0 ? (
-            <div className="flex flex-col items-center py-2 text-center">
-              <img
-                src="./lineart-duo.jpg"
-                alt="新增固定帳單"
-                className="mb-2 h-20 w-28 rounded-xl object-contain"
-              />
-              <div className="text-xs font-bold text-charcoal-800 dark:text-slate-200">
-                還沒設定固定帳單
+            <div className="space-y-3">
+              <div>
+                <div className="text-xs font-extrabold text-charcoal-900 dark:text-white">
+                  點一下直接加入每月固定扣款
+                </div>
+                <p className="mt-0.5 text-[11px] text-charcoal-500">
+                  扣款前自動提醒，不再忘記取消冷門訂閱
+                </p>
               </div>
-              <button
-                onClick={() => setRecurringModalOpen(true)}
-                className="mt-2.5 inline-flex items-center gap-1 whitespace-nowrap rounded-xl border border-mist-300 bg-mist-50 px-3.5 py-2 text-xs font-extrabold text-charcoal-900 hover:bg-white dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
-              >
-                <Plus className="h-3.5 w-3.5" /> 新增第一筆固定帳單
-              </button>
+              <div className="grid grid-cols-2 gap-2">
+                {QUICK_BILL_PRESETS.map((preset) => (
+                  <button
+                    key={preset.name}
+                    type="button"
+                    onClick={() => handleQuickAddBill(preset)}
+                    className="flex items-center justify-between rounded-2xl border border-mist-200 bg-mist-50 px-3 py-2.5 text-left transition hover:border-charcoal-900 hover:bg-white active:scale-95 dark:border-charcoal-700 dark:bg-charcoal-800 dark:hover:border-white"
+                  >
+                    <div className="flex min-w-0 items-center gap-2">
+                      <ServiceBadge name={preset.name} className="h-8 w-8 rounded-xl" />
+                      <div className="min-w-0">
+                        <div className="truncate text-xs font-extrabold text-charcoal-900 dark:text-white">
+                          {preset.name}
+                        </div>
+                        <div className="text-[10px] text-charcoal-500 tabular-nums">
+                          {preset.sublabel}
+                        </div>
+                      </div>
+                    </div>
+                    <Plus className="h-3.5 w-3.5 shrink-0 text-sage-600 dark:text-emerald-400" />
+                  </button>
+                ))}
+              </div>
             </div>
           ) : (
             <div className="space-y-2.5">

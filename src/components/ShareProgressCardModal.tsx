@@ -5,8 +5,8 @@ import { getGoalEtaLabel } from '../utils/financeEngine';
 import { BrandMark } from './BrandMark';
 
 /**
- * Magazine-Style Shareable Achievement Progress Card (1080x1350 PNG Canvas Export)
- * Privacy-first by default: hides exact dollar amounts and shows clean % + monthly save streak!
+ * POPEYE / Noritake Editorial Art-Print Shareable Achievement Card (1080x1350 PNG)
+ * Clean warm stone paper canvas showcasing crisp mono-line art + bold charcoal % progress!
  */
 export const ShareProgressCardModal: React.FC = () => {
   const { state, sharingGoalId, setSharingGoalId, showToast } = useApp();
@@ -19,12 +19,12 @@ export const ShareProgressCardModal: React.FC = () => {
   const pct = Math.min(100, Math.round((goal.currentAmount / Math.max(1, goal.targetAmount)) * 100));
   const currentYM = new Date().toISOString().slice(0, 7);
   const saveCount = state.monthlySaveMonth === currentYM ? state.monthlySaveCount ?? 0 : 0;
-  const coverSrc = goal.coverImage || './goal-tokyo.jpg';
+  const coverSrc = goal.coverImage || './lineart-savings.jpg';
   const dateStamp = new Date().toISOString().slice(0, 7).replace('-', '.');
 
   const subtitleLine = hideAmount
     ? pct >= 100
-      ? '🎉 夢想 100% 達成！把生活過成喜歡的樣子'
+      ? '夢想 100% 達成，把生活過成喜歡的樣子'
       : `已朝夢想穩穩前進 ${pct}% · ${getGoalEtaLabel(goal)}`
     : `已累積 NT$${goal.currentAmount.toLocaleString()} / NT$${goal.targetAmount.toLocaleString()}`;
 
@@ -37,12 +37,21 @@ export const ShareProgressCardModal: React.FC = () => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
 
-    // Background stone-white editorial canvas
-    ctx.fillStyle = '#FAF9F6';
+    // Warm stone editorial paper canvas
+    ctx.fillStyle = '#F3F1EC';
     ctx.fillRect(0, 0, W, H);
 
-    // Top Photo Area (72% height)
-    const photoH = 980;
+    // Top Header Bar
+    ctx.fillStyle = '#22252A';
+    ctx.font = '800 30px system-ui, -apple-system, sans-serif';
+    ctx.fillText('質感理財 · 夢想進度', 72, 92);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#6E737D';
+    ctx.font = '700 28px system-ui, -apple-system, sans-serif';
+    ctx.fillText(dateStamp, W - 72, 92);
+    ctx.textAlign = 'left';
+
+    // Centered crisp line-art illustration on stone paper
     try {
       const img = await new Promise<HTMLImageElement>((resolve, reject) => {
         const el = new Image();
@@ -51,111 +60,90 @@ export const ShareProgressCardModal: React.FC = () => {
         el.onerror = reject;
         el.src = coverSrc;
       });
-      const scale = Math.max(W / img.width, photoH / img.height);
+      const boxW = 760;
+      const boxH = 540;
+      const scale = Math.min(boxW / img.width, boxH / img.height);
       const dw = img.width * scale;
       const dh = img.height * scale;
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, 0, W, photoH);
-      ctx.clip();
-      ctx.drawImage(img, (W - dw) / 2, (photoH - dh) / 2, dw, dh);
-      ctx.restore();
+      ctx.drawImage(img, (W - dw) / 2, 160 + (boxH - dh) / 2, dw, dh);
     } catch {
-      ctx.fillStyle = '#4D5954';
-      ctx.fillRect(0, 0, W, photoH);
+      // fallback minimal ring
     }
 
-    // Soft dusk editorial scrim
-    const grad = ctx.createLinearGradient(0, 0, 0, photoH);
-    grad.addColorStop(0, 'rgba(34, 37, 42, 0.35)');
-    grad.addColorStop(0.5, 'rgba(34, 37, 42, 0.22)');
-    grad.addColorStop(1, 'rgba(34, 37, 42, 0.82)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, W, photoH);
-
-    // Top labels
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-    ctx.font = 'bold 30px system-ui, -apple-system, sans-serif';
-    ctx.fillText('質感理財 · 夢想進度', 68, 92);
-    ctx.textAlign = 'right';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-    ctx.fillText(dateStamp, W - 68, 92);
-    ctx.textAlign = 'left';
-
-    // Center Circular Progress Ring
-    const cx = W / 2;
-    const cy = photoH * 0.48;
-    const radius = 155;
-
+    // Crisp bottom white editorial info sheet
+    const sheetY = 760;
+    ctx.fillStyle = '#FFFFFF';
     ctx.beginPath();
-    ctx.arc(cx, cy, radius + 24, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(34, 37, 42, 0.48)';
+    ctx.roundRect(56, sheetY, W - 112, H - sheetY - 56, 44);
     ctx.fill();
 
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
-    ctx.lineWidth = 18;
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * pct) / 100);
-    ctx.strokeStyle = pct >= 100 ? '#A7F3D0' : '#FAF9F6';
-    ctx.lineWidth = 18;
-    ctx.lineCap = 'round';
-    ctx.stroke();
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = '800 84px system-ui, -apple-system, sans-serif';
-    ctx.fillText(`${pct}%`, cx, cy + 20);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-    ctx.font = '600 28px system-ui, -apple-system, sans-serif';
-    ctx.fillText(pct >= 100 ? '已達成' : '穩步前進中', cx, cy + 68);
-
-    // Dream Title + Subtitle at bottom of photo
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = '800 56px system-ui, -apple-system, sans-serif';
-    ctx.fillText(goal.name, 68, photoH - 115);
-
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-    ctx.font = '600 32px system-ui, -apple-system, sans-serif';
-    ctx.fillText(subtitleLine, 68, photoH - 58);
-
-    // Bottom Magazine Footer Strip
+    // Big bold editorial % + progress bar
     ctx.fillStyle = '#22252A';
-    ctx.font = '800 38px system-ui, -apple-system, sans-serif';
-    ctx.fillText(
-      saveCount > 0 ? `🌱 本月無痛存錢第 ${saveCount} 次` : '🌱 每天一點小習慣，把夢想變真實',
-      68,
-      photoH + 145
-    );
+    ctx.font = '800 96px system-ui, -apple-system, sans-serif';
+    ctx.fillText(`${pct}%`, 108, sheetY + 135);
+
+    ctx.fillStyle = '#5C7668';
+    ctx.font = '800 30px system-ui, -apple-system, sans-serif';
+    ctx.fillText(pct >= 100 ? '已達成目標' : '穩步累積中', 350, sheetY + 125);
+
+    // Progress Bar
+    const barX = 108;
+    const barY = sheetY + 175;
+    const barW = W - 216;
+    ctx.fillStyle = '#E7E5DF';
+    ctx.beginPath();
+    ctx.roundRect(barX, barY, barW, 18, 9);
+    ctx.fill();
+    ctx.fillStyle = '#5C7668';
+    ctx.beginPath();
+    ctx.roundRect(barX, barY, Math.max(24, (barW * pct) / 100), 18, 9);
+    ctx.fill();
+
+    // Dream Name & Subtitle
+    ctx.fillStyle = '#22252A';
+    ctx.font = '800 50px system-ui, -apple-system, sans-serif';
+    ctx.fillText(goal.name, 108, sheetY + 275);
 
     ctx.fillStyle = '#6E737D';
-    ctx.font = '500 30px system-ui, -apple-system, sans-serif';
-    ctx.fillText('不用天天記帳的質感理財 · PairVault', 68, photoH + 205);
+    ctx.font = '600 30px system-ui, -apple-system, sans-serif';
+    ctx.fillText(subtitleLine, 108, sheetY + 332);
 
-    // Minimal geometric roof emblem at bottom right
-    const bx = W - 160;
-    const by = photoH + 115;
+    // Divider
+    ctx.fillStyle = '#ECEAE3';
+    ctx.fillRect(108, sheetY + 382, barW, 2);
+
+    // Footer streak + PairVault Brand Mark
+    ctx.fillStyle = '#22252A';
+    ctx.font = '800 32px system-ui, -apple-system, sans-serif';
+    ctx.fillText(
+      saveCount > 0 ? `本月無痛存錢第 ${saveCount} 次` : '每天一點小習慣，把夢想變真實',
+      108,
+      sheetY + 450
+    );
+    ctx.fillStyle = '#6E737D';
+    ctx.font = '500 26px system-ui, -apple-system, sans-serif';
+    ctx.fillText('不用天天記帳的質感理財 · PairVault', 108, sheetY + 494);
+
+    // Geometric emblem
+    const bx = W - 196;
+    const by = sheetY + 414;
     ctx.fillStyle = '#22252A';
     ctx.beginPath();
-    ctx.roundRect(bx, by, 96, 96, 24);
+    ctx.roundRect(bx, by, 88, 88, 22);
     ctx.fill();
     ctx.strokeStyle = '#FAF9F6';
-    ctx.lineWidth = 6;
+    ctx.lineWidth = 5.5;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.beginPath();
-    ctx.moveTo(bx + 22, by + 50);
-    ctx.lineTo(bx + 48, by + 26);
-    ctx.lineTo(bx + 74, by + 50);
+    ctx.moveTo(bx + 20, by + 46);
+    ctx.lineTo(bx + 44, by + 24);
+    ctx.lineTo(bx + 68, by + 46);
     ctx.stroke();
     ctx.fillStyle = '#FAF9F6';
-    ctx.fillRect(bx + 30, by + 56, 14, 18);
+    ctx.fillRect(bx + 28, by + 52, 13, 16);
     ctx.fillStyle = '#8FB29E';
-    ctx.fillRect(bx + 52, by + 56, 14, 18);
+    ctx.fillRect(bx + 48, by + 52, 13, 16);
 
     return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), 'image/png'));
   };
@@ -171,7 +159,7 @@ export const ShareProgressCardModal: React.FC = () => {
       a.download = `質感理財-${goal.name}-${pct}pct.png`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('✨ 已下載高畫質成就圖卡，可直接發限動！');
+      showToast('已下載高畫質成就圖卡，可直接發限動！');
     } finally {
       setExporting(false);
     }
@@ -183,9 +171,7 @@ export const ShareProgressCardModal: React.FC = () => {
       const blob = await renderCardBlob();
       if (!blob) return;
       const file = new File([blob], `pairvault-${pct}pct.png`, { type: 'image/png' });
-      const nav = navigator as Navigator & {
-        canShare?: (data: ShareData) => boolean;
-      };
+      const nav = navigator as Navigator & { canShare?: (data: ShareData) => boolean };
       if (nav.share && nav.canShare?.({ files: [file] })) {
         await nav.share({
           title: `我的夢想「${goal.name}」已達成 ${pct}%！`,
@@ -196,7 +182,7 @@ export const ShareProgressCardModal: React.FC = () => {
         await handleDownload();
       }
     } catch {
-      // user cancelled native share
+      // user cancelled
     } finally {
       setExporting(false);
     }
@@ -246,48 +232,43 @@ export const ShareProgressCardModal: React.FC = () => {
           </button>
         </div>
 
-        {/* Live Magazine Card Preview */}
-        <div className="overflow-hidden rounded-[26px] border border-mist-200 bg-[#FAF9F6] shadow-md">
-          <div className="relative flex h-60 flex-col justify-between overflow-hidden bg-charcoal-800 p-5 text-white">
+        {/* Live Art-Print Editorial Card Preview */}
+        <div className="overflow-hidden rounded-[26px] border border-mist-200 bg-[#F3F1EC] p-3.5 shadow-md">
+          <div className="flex items-center justify-between px-1 text-[11px] font-extrabold text-[#22252A]">
+            <span>質感理財 · 夢想進度</span>
+            <span className="text-[#6E737D] tabular-nums">{dateStamp}</span>
+          </div>
+
+          <div className="my-2 flex h-40 items-center justify-center">
             <img
               src={coverSrc}
               alt={goal.name}
-              className="absolute inset-0 h-full w-full object-cover"
+              className="h-full w-full object-contain"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-charcoal-950/80 via-charcoal-950/20 to-charcoal-950/35" />
-
-            <div className="relative z-10 flex items-center justify-between text-[11px] font-bold">
-              <span className="rounded-full bg-white/20 px-2.5 py-0.5 backdrop-blur">
-                質感理財 · 夢想進度
-              </span>
-              <span className="text-white/90 tabular-nums">{dateStamp}</span>
-            </div>
-
-            <div className="relative z-10 flex items-center justify-center">
-              <div className="flex h-24 w-24 flex-col items-center justify-center rounded-full border-[5px] border-white/85 bg-charcoal-950/50 backdrop-blur">
-                <span className="text-2xl font-extrabold leading-none tabular-nums">{pct}%</span>
-                <span className="mt-1 text-[10px] text-white/85">
-                  {pct >= 100 ? '已達成' : '前進中'}
-                </span>
-              </div>
-            </div>
-
-            <div className="relative z-10">
-              <div className="truncate text-base font-extrabold tracking-tight">{goal.name}</div>
-              <div className="mt-0.5 text-[11px] text-white/90">{subtitleLine}</div>
-            </div>
           </div>
 
-          <div className="flex items-center justify-between px-4 py-3.5 text-charcoal-900">
-            <div className="min-w-0 pr-2">
-              <div className="truncate text-xs font-extrabold">
-                {saveCount > 0 ? `🌱 本月無痛存錢第 ${saveCount} 次` : '🌱 每天一點小習慣，把夢想變真實'}
-              </div>
-              <div className="mt-0.5 text-[10px] text-charcoal-500">
-                不用天天記帳的質感理財 · PairVault
-              </div>
+          <div className="rounded-[20px] bg-white p-4 text-[#22252A] shadow-sm">
+            <div className="flex items-baseline justify-between">
+              <span className="text-3xl font-extrabold leading-none tabular-nums">{pct}%</span>
+              <span className="text-xs font-extrabold text-[#5C7668]">
+                {pct >= 100 ? '已達成目標' : '穩步累積中'}
+              </span>
             </div>
-            <BrandMark className="h-8 w-8 shrink-0" />
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#E7E5DF]">
+              <div className="h-full rounded-full bg-[#5C7668]" style={{ width: `${pct}%` }} />
+            </div>
+            <div className="mt-3 truncate text-sm font-extrabold">{goal.name}</div>
+            <div className="mt-0.5 text-[11px] text-[#6E737D]">{subtitleLine}</div>
+
+            <div className="mt-3 flex items-center justify-between border-t border-[#ECEAE3] pt-3">
+              <div className="min-w-0 pr-2">
+                <div className="truncate text-[11px] font-extrabold">
+                  {saveCount > 0 ? `本月無痛存錢第 ${saveCount} 次` : '每天一點小習慣，把夢想變真實'}
+                </div>
+                <div className="text-[10px] text-[#6E737D]">PairVault</div>
+              </div>
+              <BrandMark className="h-7 w-7 shrink-0" />
+            </div>
           </div>
         </div>
 

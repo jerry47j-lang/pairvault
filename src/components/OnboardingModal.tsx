@@ -5,10 +5,10 @@ import { CurrencyCode } from '../types/finance';
 import { GuideBubble } from './GuideBubble';
 
 const GOAL_PRESETS = [
-  { name: '東京青山・設計旅宿計畫', target: 100000, cover: './goal-tokyo.jpg' },
-  { name: '現代極簡理想小家', target: 1500000, cover: './goal-home.jpg' },
-  { name: '6 個月安心預備金', target: 250000, cover: './goal-calm.jpg' },
-  { name: '第一桶金里程碑', target: 1000000, cover: './goal-million.jpg' },
+  { name: '旅行探索基金', target: 100000, cover: './lineart-travel.jpg' },
+  { name: '理想小家基金', target: 1500000, cover: './lineart-home.jpg' },
+  { name: '6 個月安心預備金', target: 250000, cover: './lineart-savings.jpg' },
+  { name: '第一桶金里程碑', target: 1000000, cover: './lineart-savings.jpg' },
 ];
 
 /**
@@ -323,11 +323,11 @@ export const OnboardingModal: React.FC = () => {
                           : 'border-mist-200 dark:border-charcoal-700'
                       }`}
                     >
-                      <div className="h-20 w-full overflow-hidden bg-mist-100">
+                      <div className="h-20 w-full overflow-hidden bg-[#F3F1EC] p-1">
                         <img
                           src={preset.cover}
                           alt={preset.name}
-                          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                          className="h-full w-full object-contain transition duration-300 group-hover:scale-105"
                         />
                       </div>
                       <div className="p-2.5">
@@ -399,7 +399,7 @@ export const OnboardingModal: React.FC = () => {
               <GuideBubble
                 message={
                   <>
-                    🎉 太棒了，<strong>{displayName}</strong>！你的專屬空間已經組裝完成。進去後完全不用天天記帳——有大筆開銷點「+」、月底更新餘額就好，哪裡不懂點旁邊的 <strong>「?」</strong> 我隨時都在！
+                    太棒了，<strong>{displayName}</strong>！你的專屬空間已經準備完成。進去後完全不用天天記帳，有大筆開銷點「+」、月底更新餘額就好，哪裡不懂點旁邊的 <strong>「?」</strong> 我隨時都在！
                   </>
                 }
               />
