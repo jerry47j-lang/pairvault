@@ -160,7 +160,12 @@ export const InsightsView: React.FC = () => {
             </div>
             <div className="mt-3">
               {flowData.links.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-mist-300 bg-mist-50/70 py-10 text-center dark:border-charcoal-700 dark:bg-charcoal-800/40">
+                <div className="rounded-2xl border border-dashed border-mist-300 bg-mist-50/70 py-8 text-center dark:border-charcoal-700 dark:bg-charcoal-800/40">
+                  <img
+                    src="./lineart-duo.jpg"
+                    alt="尚無收支水流資料"
+                    className="mx-auto mb-2.5 h-24 w-32 rounded-xl object-contain"
+                  />
                   <div className="text-sm font-extrabold text-charcoal-900 dark:text-white">
                     尚無收支水流資料
                   </div>

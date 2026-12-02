@@ -5,8 +5,8 @@ import { CurrencyCode } from '../types/finance';
 import { GuideBubble } from './GuideBubble';
 
 const GOAL_PRESETS = [
-  { name: '出國放鬆旅行', target: 100000, cover: './goal-kyoto.jpg' },
-  { name: '我們的理想小家', target: 1500000, cover: './goal-home.jpg' },
+  { name: '東京青山・設計旅宿計畫', target: 100000, cover: './goal-tokyo.jpg' },
+  { name: '現代極簡理想小家', target: 1500000, cover: './goal-home.jpg' },
   { name: '6 個月安心預備金', target: 250000, cover: './goal-calm.jpg' },
   { name: '第一桶金里程碑', target: 1000000, cover: './goal-million.jpg' },
 ];
@@ -92,6 +92,14 @@ export const OnboardingModal: React.FC = () => {
           {/* STEP 1: Wallet Mode + Names (Teaches 自己 vs 我們家 live!) */}
           {step === 1 && (
             <div className="space-y-4 animate-fade-in">
+              <div className="overflow-hidden rounded-2xl bg-mist-100/80 px-4 py-2 dark:bg-charcoal-800/60">
+                <img
+                  src="./lineart-duo.jpg"
+                  alt="日系極簡線條人物"
+                  className="mx-auto h-32 w-full object-contain"
+                />
+              </div>
+
               <GuideBubble
                 message={
                   isSolo ? (

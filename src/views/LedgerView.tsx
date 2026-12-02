@@ -195,85 +195,90 @@ export const LedgerView: React.FC = () => {
 
   return (
     <div className="space-y-4 animate-fade-in">
-      {/* Month Switcher + 80/20 Gentle Reminder */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-sage-100/70 px-4 py-2.5 text-xs dark:bg-emerald-500/15">
-        <div className="flex items-center gap-1.5">
+      {/* Row 1: Crisp Month Switcher + Primary Add CTA (Zero horizontal crowding on mobile!) */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="inline-flex items-center gap-1.5 rounded-2xl border border-mist-200 bg-white px-2.5 py-1.5 shadow-sm dark:border-charcoal-700 dark:bg-charcoal-900">
           <button
             type="button"
             onClick={() => shiftSelectedMonth(-1)}
             aria-label="上個月"
-            className="rounded-lg bg-white/80 p-1 text-charcoal-700 hover:bg-white dark:bg-charcoal-800 dark:text-slate-200"
+            className="rounded-lg p-1 text-charcoal-600 hover:bg-mist-100 dark:text-slate-300 dark:hover:bg-charcoal-800"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
           </button>
-          <span className="min-w-[92px] text-center text-xs font-extrabold tabular-nums text-charcoal-900 dark:text-white">
+          <span className="min-w-[88px] whitespace-nowrap text-center text-xs font-extrabold tabular-nums text-charcoal-900 dark:text-white">
             {selYear} 年 {selMonthNum} 月
           </span>
           <button
             type="button"
             onClick={() => shiftSelectedMonth(1)}
             aria-label="下個月"
-            className="rounded-lg bg-white/80 p-1 text-charcoal-700 hover:bg-white dark:bg-charcoal-800 dark:text-slate-200"
+            className="rounded-lg p-1 text-charcoal-600 hover:bg-mist-100 dark:text-slate-300 dark:hover:bg-charcoal-800"
           >
             <ChevronRight className="h-3.5 w-3.5" />
           </button>
         </div>
-        <button
-          onClick={() => setCheckInModalOpen(true)}
-          className="font-extrabold text-sage-600 underline hover:opacity-80 dark:text-emerald-300"
-        >
-          小錢免記 · 直接更新銀行餘額 →
-        </button>
-      </div>
 
-      {/* Sub-Navigation: 收支明細 | 支出分擔 (couple mode only) | 收支日曆 */}
-      <div className="home-card flex flex-wrap items-center justify-between gap-3 rounded-[26px] p-3">
-        <div className="flex flex-1 items-center gap-1.5 sm:flex-none">
-          <div className="flex flex-1 rounded-2xl bg-mist-100 p-1 dark:bg-charcoal-800 sm:flex-none">
-            {(
-              state.household.isSoloMode
-                ? ([
-                    ['list', '收支明細', List],
-                    ['calendar', '收支日曆', Calendar],
-                  ] as const)
-                : ([
-                    ['list', '收支明細', List],
-                    ['split', '支出分擔', PieChart],
-                    ['calendar', '收支日曆', Calendar],
-                  ] as const)
-            ).map(([id, label, Icon]) => (
-              <button
-                key={id}
-                onClick={() => setLedgerTab(id)}
-                className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition sm:flex-none ${
-                  ledgerTab === id
-                    ? 'bg-charcoal-900 text-white shadow-sm dark:bg-white dark:text-charcoal-900'
-                    : 'text-charcoal-600 dark:text-slate-400'
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                <span>{label}</span>
-              </button>
-            ))}
-          </div>
-          <InfoTip
-            title="生活帳本怎麼看？"
-            text="這裡只記錄你主動記下的收支（薪水、打工、大筆開銷）。點「支出分擔」可看兩人各自幫家裡出了多少，點「收支日曆」用月曆回顧每天花費。"
-          />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <button
             onClick={() => openQuickAdd('manual')}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-charcoal-900 px-3.5 py-2 text-xs font-extrabold text-white transition hover:bg-charcoal-800 active:scale-[0.98] dark:bg-white dark:text-charcoal-900"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-2xl bg-charcoal-900 px-3.5 py-2 text-xs font-extrabold text-white transition hover:bg-charcoal-800 active:scale-[0.98] dark:bg-white dark:text-charcoal-900"
           >
-            <Plus className="h-3.5 w-3.5" /> 新增收入 / 支出
+            <Plus className="h-3.5 w-3.5" /> 記一筆收支
+          </button>
+          <InfoTip
+            title="生活帳本怎麼看？"
+            text="這裡只記錄你主動記下的收支（薪水、打工、大筆開銷）。小零錢不用記，月底點首頁「更新目前餘額」就好！"
+          />
+        </div>
+      </div>
+
+      {/* Row 2: Full-Width Horizontal Tabs (Guaranteed whitespace-nowrap — NEVER vertical text!) */}
+      <div className="home-card flex flex-col gap-2 rounded-[24px] p-2 sm:flex-row sm:items-center sm:justify-between">
+        <div
+          className={`grid w-full gap-1 rounded-2xl bg-mist-100 p-1 dark:bg-charcoal-800 sm:flex sm:w-auto ${
+            state.household.isSoloMode ? 'grid-cols-2' : 'grid-cols-3'
+          }`}
+        >
+          {(
+            state.household.isSoloMode
+              ? ([
+                  ['list', '收支明細', List],
+                  ['calendar', '收支日曆', Calendar],
+                ] as const)
+              : ([
+                  ['list', '收支明細', List],
+                  ['split', '支出分擔', PieChart],
+                  ['calendar', '收支日曆', Calendar],
+                ] as const)
+          ).map(([id, label, Icon]) => (
+            <button
+              key={id}
+              onClick={() => setLedgerTab(id)}
+              className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-bold transition ${
+                ledgerTab === id
+                  ? 'bg-charcoal-900 text-white shadow-sm dark:bg-white dark:text-charcoal-900'
+                  : 'text-charcoal-600 dark:text-slate-400'
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5 shrink-0" />
+              <span>{label}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center justify-between gap-2 px-1 sm:justify-end">
+          <button
+            onClick={() => setCheckInModalOpen(true)}
+            className="whitespace-nowrap text-[11px] font-bold text-sage-600 hover:underline dark:text-emerald-300"
+          >
+            直接更新銀行餘額 →
           </button>
 
           {!state.household.isSoloMode && (
             <button
               onClick={() => setSettlementModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-mist-200 bg-mist-50 px-3.5 py-2 text-xs font-extrabold text-charcoal-900 hover:bg-white dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-mist-200 bg-mist-50 px-3 py-1.5 text-xs font-extrabold text-charcoal-900 hover:bg-white dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-white"
             >
               <Scale className="h-3.5 w-3.5" />
               月底結算
@@ -503,17 +508,23 @@ export const LedgerView: React.FC = () => {
 
             <div className="flex flex-wrap gap-1.5">
               {(
-                [
-                  ['all', '全部'],
-                  ['unsettled', '待結算'],
-                  ['expense', '支出'],
-                  ['income', '收入'],
-                ] as const
+                state.household.isSoloMode
+                  ? ([
+                      ['all', '全部'],
+                      ['expense', '支出'],
+                      ['income', '收入'],
+                    ] as const)
+                  : ([
+                      ['all', '全部'],
+                      ['unsettled', '待結算'],
+                      ['expense', '支出'],
+                      ['income', '收入'],
+                    ] as const)
               ).map(([val, label]) => (
                 <button
                   key={val}
                   onClick={() => setFilterType(val)}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                  className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
                     filterType === val
                       ? 'bg-charcoal-900 text-white dark:bg-white dark:text-charcoal-900'
                       : 'border border-mist-200 bg-white text-charcoal-600 dark:border-charcoal-700 dark:bg-charcoal-900 dark:text-slate-300'
@@ -526,18 +537,23 @@ export const LedgerView: React.FC = () => {
           </div>
 
           {grouped.length === 0 ? (
-            <div className="home-card rounded-[28px] p-10 text-center">
+            <div className="home-card rounded-[28px] p-8 text-center">
+              <img
+                src="./lineart-duo.jpg"
+                alt="開始輕鬆記帳"
+                className="mx-auto mb-3 h-28 w-36 rounded-2xl object-contain"
+              />
               <div className="text-sm font-extrabold text-charcoal-900 dark:text-white">
-                目前還沒有收支紀錄
+                這個月還沒有收支紀錄
               </div>
               <p className="mt-1 text-xs text-charcoal-500">
-                領到薪水、打工收入，或有一筆大開銷時，隨時點下方按鈕記下來！
+                領到薪水、打工收入，或有一筆大開銷時再隨手記下來就好！
               </p>
               <button
                 onClick={() => openQuickAdd('manual')}
                 className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-charcoal-900 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-charcoal-800 dark:bg-white dark:text-charcoal-900"
               >
-                <Plus className="h-3.5 w-3.5" /> 新增第一筆收入 / 支出
+                <Plus className="h-3.5 w-3.5" /> 記下第一筆收支
               </button>
             </div>
           ) : (
@@ -584,20 +600,25 @@ export const LedgerView: React.FC = () => {
                                     )}
                                   </div>
 
-                                  <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-charcoal-500 dark:text-slate-400">
-                                    <span>{cat?.name}</span>
-                                    {tx.scope === 'shared' && tx.type === 'expense' && (
-                                      <span>· {payerLabel}</span>
-                                    )}
-                                    {tx.reactions.length > 0 && (
-                                      <span>{tx.reactions.map((r) => r.emoji).join(' ')}</span>
-                                    )}
-                                    {tx.comments.length > 0 && (
-                                      <span className="inline-flex items-center gap-0.5">
-                                        <MessageCircle className="h-3 w-3" /> {tx.comments.length}
-                                      </span>
-                                    )}
-                                  </div>
+                                  {(tx.merchant !== cat?.name ||
+                                    (tx.scope === 'shared' && tx.type === 'expense') ||
+                                    tx.reactions.length > 0 ||
+                                    tx.comments.length > 0) && (
+                                    <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-charcoal-500 dark:text-slate-400">
+                                      {tx.merchant !== cat?.name && <span>{cat?.name}</span>}
+                                      {tx.scope === 'shared' && tx.type === 'expense' && (
+                                        <span>{tx.merchant !== cat?.name ? '· ' : ''}{payerLabel}</span>
+                                      )}
+                                      {tx.reactions.length > 0 && (
+                                        <span>{tx.reactions.map((r) => r.emoji).join(' ')}</span>
+                                      )}
+                                      {tx.comments.length > 0 && (
+                                        <span className="inline-flex items-center gap-0.5">
+                                          <MessageCircle className="h-3 w-3" /> {tx.comments.length}
+                                        </span>
+                                      )}
+                                    </div>
+                                  )}
                                 </div>
                               </div>
 

@@ -613,7 +613,7 @@ export function createDemoState(): AppState {
         id: 'g_1',
         ownerId: 'me',
         scope: 'shared',
-        name: '京都秋季雙人旅行',
+        name: '東京青山・設計旅宿計畫',
         emoji: '',
         targetAmount: 120000,
         currentAmount: 117000,
@@ -809,7 +809,7 @@ export function createDemoState(): AppState {
       },
       {
         id: 'n3',
-        title: '京都賞楓基金突破 70% 🎉',
+        title: '東京青山旅宿基金突破 70% 🎉',
         body: '再存 3 個月就能達標 NT$120,000！',
         time: '3 天前',
         read: true,

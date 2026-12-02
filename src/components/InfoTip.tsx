@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { HelpCircle, X } from 'lucide-react';
 
 interface InfoTipProps {
@@ -8,48 +9,32 @@ interface InfoTipProps {
 }
 
 /**
- * Lightweight, tap-anywhere "?" contextual helper popover.
- * Eliminates guessing & learning friction right where the user is looking.
+ * Portal-based "?" contextual helper sheet.
+ * Renders at document.body (z-[80]) as a clean Bottom Sheet on mobile & centered mini-card on desktop,
+ * guaranteeing it is 100% NEVER clipped or covered by overflow-hidden cards.
  */
-export const InfoTip: React.FC<InfoTipProps> = ({ title, text, align = 'left' }) => {
+export const InfoTip: React.FC<InfoTipProps> = ({ title, text }) => {
   const [open, setOpen] = useState(false);
-  const wrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
-    const onOutside = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false);
     };
-    document.addEventListener('mousedown', onOutside);
     document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onOutside);
-      document.removeEventListener('keydown', onKey);
-    };
+    return () => document.removeEventListener('keydown', onKey);
   }, [open]);
 
-  const alignClass =
-    align === 'right'
-      ? 'right-0'
-      : align === 'center'
-      ? 'left-1/2 -translate-x-1/2'
-      : 'left-0';
-
   return (
-    <div ref={wrapRef} className="relative inline-flex items-center">
+    <>
       <button
         type="button"
         onClick={(e) => {
           e.stopPropagation();
-          setOpen((v) => !v);
+          setOpen(true);
         }}
         aria-label={title ? `了解「${title}」` : '查看說明'}
-        className={`inline-flex h-5 w-5 items-center justify-center rounded-full transition ${
+        className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition ${
           open
             ? 'bg-charcoal-900 text-white dark:bg-white dark:text-charcoal-900'
             : 'text-charcoal-400 hover:bg-mist-200/80 hover:text-charcoal-900 dark:text-slate-400 dark:hover:bg-charcoal-800 dark:hover:text-white'
@@ -58,31 +43,44 @@ export const InfoTip: React.FC<InfoTipProps> = ({ title, text, align = 'left' })
         <HelpCircle className="h-3.5 w-3.5" />
       </button>
 
-      {open && (
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className={`absolute top-7 z-40 w-64 max-w-[82vw] rounded-2xl border border-mist-200 bg-white p-3.5 text-left shadow-home-float dark:border-charcoal-700 dark:bg-charcoal-900 animate-pop ${alignClass}`}
-        >
-          <div className="flex items-start justify-between gap-2">
-            {title && (
-              <div className="text-xs font-extrabold text-charcoal-900 dark:text-white">
-                {title}
-              </div>
-            )}
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="關閉說明"
-              className="ml-auto rounded-full p-0.5 text-charcoal-400 hover:bg-mist-100 hover:text-charcoal-900 dark:hover:bg-charcoal-800"
+      {open &&
+        createPortal(
+          <div
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 z-[80] flex items-end justify-center bg-charcoal-950/45 p-3 backdrop-blur-sm sm:items-center sm:p-4 animate-fade-in"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-sm rounded-[28px] border border-mist-200 bg-white p-5 text-left shadow-home-float dark:border-charcoal-700 dark:bg-charcoal-900 animate-slide-up sm:animate-pop"
             >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
-          <p className="mt-1 text-[11px] leading-relaxed text-charcoal-600 dark:text-slate-300">
-            {text}
-          </p>
-        </div>
-      )}
-    </div>
+              <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-mist-300 dark:bg-charcoal-700 sm:hidden" />
+              <div className="flex items-start justify-between gap-3">
+                <div className="text-sm font-extrabold text-charcoal-900 dark:text-white">
+                  {title || '說明'}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  aria-label="關閉說明"
+                  className="rounded-full bg-mist-100 p-1 text-charcoal-500 hover:bg-mist-200 hover:text-charcoal-900 dark:bg-charcoal-800 dark:text-slate-300"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-charcoal-600 dark:text-slate-300">
+                {text}
+              </p>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="mt-4 w-full rounded-2xl bg-charcoal-900 py-2.5 text-xs font-extrabold text-white hover:bg-charcoal-800 dark:bg-white dark:text-charcoal-900"
+              >
+                我知道了
+              </button>
+            </div>
+          </div>,
+          document.body
+        )}
+    </>
   );
 };

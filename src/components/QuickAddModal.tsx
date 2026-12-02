@@ -241,32 +241,65 @@ export const QuickAddModal: React.FC = () => {
         className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-[30px] border border-mist-200 bg-white shadow-home-float dark:border-charcoal-700 dark:bg-charcoal-900 sm:rounded-[30px] animate-slide-up"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Clear Step Header: ① 算誰的 + Input Mode Switch */}
+        {/* Clear Step Header: Scope (hidden in solo mode!) + Input Mode Switch */}
         <div className="flex items-center justify-between border-b border-mist-200 bg-mist-50 px-4 py-3 dark:border-charcoal-800 dark:bg-charcoal-800/70">
-          <div className="flex items-center gap-1 rounded-full bg-mist-200/80 p-1 dark:bg-charcoal-900">
-            <button
-              type="button"
-              onClick={() => setScope('personal')}
-              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold transition ${
-                !isShared
-                  ? 'bg-charcoal-900 text-white dark:bg-white dark:text-charcoal-900'
-                  : 'text-charcoal-600 dark:text-slate-400'
-              }`}
-            >
-              <User className="h-3 w-3" /> 記在自己
-            </button>
-            <button
-              type="button"
-              onClick={() => setScope('shared')}
-              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold transition ${
-                isShared
-                  ? 'bg-charcoal-900 text-white dark:bg-white dark:text-charcoal-900'
-                  : 'text-charcoal-600 dark:text-slate-400'
-              }`}
-            >
-              <Home className="h-3 w-3" /> 記在我們家
-            </button>
-          </div>
+          {state.household.isSoloMode ? (
+            <div className="grid grid-cols-2 gap-1 rounded-full bg-mist-200/80 p-1 dark:bg-charcoal-900">
+              <button
+                type="button"
+                onClick={() => {
+                  setTxType('expense');
+                  setCategoryId('food');
+                }}
+                className={`rounded-full px-4 py-1 text-xs font-extrabold whitespace-nowrap transition ${
+                  txType === 'expense'
+                    ? 'bg-charcoal-900 text-white dark:bg-white dark:text-charcoal-900'
+                    : 'text-charcoal-600 dark:text-slate-400'
+                }`}
+              >
+                支出
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTxType('income');
+                  setCategoryId('salary');
+                }}
+                className={`rounded-full px-4 py-1 text-xs font-extrabold whitespace-nowrap transition ${
+                  txType === 'income'
+                    ? 'bg-sage-600 text-white dark:bg-emerald-500 dark:text-charcoal-950'
+                    : 'text-charcoal-600 dark:text-slate-400'
+                }`}
+              >
+                收入
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-1 rounded-full bg-mist-200/80 p-1 dark:bg-charcoal-900">
+              <button
+                type="button"
+                onClick={() => setScope('personal')}
+                className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold whitespace-nowrap transition ${
+                  !isShared
+                    ? 'bg-charcoal-900 text-white dark:bg-white dark:text-charcoal-900'
+                    : 'text-charcoal-600 dark:text-slate-400'
+                }`}
+              >
+                <User className="h-3 w-3" /> 記在自己
+              </button>
+              <button
+                type="button"
+                onClick={() => setScope('shared')}
+                className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold whitespace-nowrap transition ${
+                  isShared
+                    ? 'bg-charcoal-900 text-white dark:bg-white dark:text-charcoal-900'
+                    : 'text-charcoal-600 dark:text-slate-400'
+                }`}
+              >
+                <Home className="h-3 w-3" /> 記在我們家
+              </button>
+            </div>
+          )}
 
           <div className="flex items-center gap-1">
             {(['manual', 'voice', 'receipt'] as const).map((m) => {
@@ -370,25 +403,52 @@ export const QuickAddModal: React.FC = () => {
             </div>
           ) : (
             <>
-              {/* Step ②: Amount Display */}
+              {/* Step ②: Clear Expense / Income Pill (in couple mode) + Amount Display */}
+              {!state.household.isSoloMode && (
+                <div className="grid grid-cols-2 gap-1 rounded-2xl bg-mist-100 p-1 dark:bg-charcoal-800">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTxType('expense');
+                      setCategoryId('food');
+                    }}
+                    className={`rounded-xl py-1.5 text-xs font-extrabold transition ${
+                      txType === 'expense'
+                        ? 'bg-charcoal-900 text-white shadow-sm dark:bg-white dark:text-charcoal-900'
+                        : 'text-charcoal-500 dark:text-slate-400'
+                    }`}
+                  >
+                    支出
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTxType('income');
+                      setCategoryId('salary');
+                    }}
+                    className={`rounded-xl py-1.5 text-xs font-extrabold transition ${
+                      txType === 'income'
+                        ? 'bg-sage-600 text-white shadow-sm dark:bg-emerald-500 dark:text-charcoal-950'
+                        : 'text-charcoal-500 dark:text-slate-400'
+                    }`}
+                  >
+                    收入
+                  </button>
+                </div>
+              )}
+
               <div className="flex items-center justify-between rounded-2xl border border-mist-200 bg-mist-50 px-3.5 py-2.5 dark:border-charcoal-700 dark:bg-charcoal-800">
                 <div>
                   <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const next = txType === 'expense' ? 'income' : 'expense';
-                        setTxType(next);
-                        setCategoryId(next === 'income' ? 'salary' : 'food');
-                      }}
-                      className={`rounded-md px-1.5 py-0.5 text-[10px] font-extrabold ${
+                    <span
+                      className={`text-[11px] font-extrabold ${
                         txType === 'expense'
-                          ? 'bg-clay-100 text-clay-500 dark:bg-rose-500/20 dark:text-rose-300'
-                          : 'bg-sage-100 text-sage-600 dark:bg-emerald-500/20 dark:text-emerald-300'
+                          ? 'text-clay-500 dark:text-rose-300'
+                          : 'text-sage-600 dark:text-emerald-300'
                       }`}
                     >
-                      {txType === 'expense' ? '開銷 ⇄' : '收入 ⇄'}
-                    </button>
+                      {txType === 'expense' ? '本次支出' : '本次收入'}
+                    </span>
                     <select
                       value={currency}
                       onChange={(e) => setCurrency(e.target.value as CurrencyCode)}

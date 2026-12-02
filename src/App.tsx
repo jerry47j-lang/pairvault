@@ -24,6 +24,7 @@ import { PaydayRitualModal } from './components/PaydayRitualModal';
 import { CheckInModal } from './components/CheckInModal';
 import { GoalCompleteModal } from './components/GoalCompleteModal';
 import { GoalDepositModal } from './components/GoalDepositModal';
+import { ShareProgressCardModal } from './components/ShareProgressCardModal';
 import { RecurringModal } from './components/RecurringModal';
 import { QuickAddModal } from './components/QuickAddModal';
 import { ShareArkModal } from './components/ShareArkModal';
@@ -351,6 +352,7 @@ const AppShell: React.FC = () => {
       <CheckInModal />
       <GoalCompleteModal />
       <GoalDepositModal />
+      <ShareProgressCardModal />
       <RecurringModal />
       <QuickAddModal />
       <ShareArkModal />

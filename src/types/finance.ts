@@ -217,4 +217,6 @@ export interface AppState {
   netWorthHistory: NetWorthSnapshot[];
   notifications: NotificationItem[];
   checkInCount: number;
+  monthlySaveCount?: number;
+  monthlySaveMonth?: string;
 }

@@ -45,6 +45,14 @@ export const ShareArkModal: React.FC = () => {
         </div>
 
         <div className="space-y-4 p-6">
+          <div className="overflow-hidden rounded-2xl bg-mist-100/80 px-4 py-2 dark:bg-charcoal-800/60">
+            <img
+              src="./lineart-duo.jpg"
+              alt="一起過好生活"
+              className="mx-auto h-28 w-full object-contain"
+            />
+          </div>
+
           <div className="charcoal-card rounded-2xl p-5">
             <div className="text-[11px] font-bold tracking-widest text-mist-300">
               質感理財 · 好友分享

@@ -37,11 +37,13 @@ export const GuidedTourModal: React.FC = () => {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Cover + Step Dots */}
-        <div className="relative h-32 w-full overflow-hidden">
+        <div className="relative h-32 w-full overflow-hidden bg-mist-100">
           <img
-            src={page === 0 ? './guide-spaces.jpg' : page === 1 ? './home-hero.jpg' : './dreams-hero.jpg'}
+            src={page === 0 ? './lineart-duo.jpg' : page === 1 ? './home-hero.jpg' : './goal-tokyo.jpg'}
             alt="新手教學"
-            className="h-full w-full object-cover transition-all duration-500"
+            className={`h-full w-full transition-all duration-500 ${
+              page === 0 ? 'object-contain py-1' : 'object-cover'
+            }`}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-charcoal-950/80 via-charcoal-950/25 to-transparent" />
           <button

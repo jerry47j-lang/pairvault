@@ -60,6 +60,8 @@ interface AppContextValue {
   setCompletingGoalId: (id: string | null) => void;
   depositingGoalId: string | null;
   setDepositingGoalId: (id: string | null) => void;
+  sharingGoalId: string | null;
+  setSharingGoalId: (id: string | null) => void;
   toast: ToastMessage | null;
   showToast: (text: string, undoAction?: () => void) => void;
   dismissToast: () => void;
@@ -179,6 +181,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [checkInModalOpen, setCheckInModalOpen] = useState(false);
   const [completingGoalId, setCompletingGoalId] = useState<string | null>(null);
   const [depositingGoalId, setDepositingGoalId] = useState<string | null>(null);
+  const [sharingGoalId, setSharingGoalId] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   const setActiveTab = useCallback((tab: NavTab) => {
@@ -683,23 +686,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const contributeGoal = (goalId: string, amount: number) => {
     if (amount <= 0) return;
     let reached100 = false;
-    setState((prev) => ({
-      ...prev,
-      goals: prev.goals.map((g) => {
-        if (g.id !== goalId) return g;
-        const nextAmt = g.currentAmount + amount;
-        if (nextAmt >= g.targetAmount && g.currentAmount < g.targetAmount) {
-          reached100 = true;
-        }
-        const isMe = prev.activeUserId === 'me';
-        return {
-          ...g,
-          currentAmount: nextAmt,
-          meContributed: g.meContributed + (isMe ? amount : 0),
-          partnerContributed: g.partnerContributed + (!isMe ? amount : 0),
-        };
-      }),
-    }));
+    const currentYM = new Date().toISOString().slice(0, 7);
+    setState((prev) => {
+      const prevCount = prev.monthlySaveMonth === currentYM ? prev.monthlySaveCount ?? 0 : 0;
+      return {
+        ...prev,
+        monthlySaveMonth: currentYM,
+        monthlySaveCount: prevCount + 1,
+        goals: prev.goals.map((g) => {
+          if (g.id !== goalId) return g;
+          const nextAmt = g.currentAmount + amount;
+          if (nextAmt >= g.targetAmount && g.currentAmount < g.targetAmount) {
+            reached100 = true;
+          }
+          const isMe = prev.activeUserId === 'me';
+          return {
+            ...g,
+            currentAmount: nextAmt,
+            meContributed: g.meContributed + (isMe ? amount : 0),
+            partnerContributed: g.partnerContributed + (!isMe ? amount : 0),
+          };
+        }),
+      };
+    });
     if (reached100) {
       playGoalCelebrate();
       setCompletingGoalId(goalId);
@@ -823,6 +832,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setCompletingGoalId,
         depositingGoalId,
         setDepositingGoalId,
+        sharingGoalId,
+        setSharingGoalId,
         toast,
         showToast,
         dismissToast,
