@@ -201,7 +201,7 @@ export const HomeView: React.FC = () => {
               <div className="flex min-w-0 items-center gap-2.5">
                 <UserAvatar id={activeUserId} name={partners[activeUserId].name} size="sm" />
                 <div className="truncate text-sm font-extrabold text-white">
-                  {partners[activeUserId].name} 的個人金庫
+                  {partners[activeUserId].name} 的個人資金
                 </div>
               </div>
               <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#F3F1EC] px-2.5 py-1 text-[11px] font-extrabold text-[#22252A] shadow-sm">
@@ -312,7 +312,7 @@ export const HomeView: React.FC = () => {
                 </button>
                 <InfoTip
                   title="發薪日分配（每月按一次就好）"
-                  text="領薪水那天按一下：先決定這筆薪水要撥多少進夢想和共用金庫，剩下的生活費完全安心花，不用天天記帳。"
+                  text="領薪水那天按一下：先決定這筆薪水要撥多少進夢想和共用資金，剩下的生活費完全安心花，不用天天記帳。"
                 />
               </div>
             </div>
