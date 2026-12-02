@@ -36,34 +36,31 @@ export const GuidedTourModal: React.FC = () => {
         className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[32px] border border-mist-200 bg-white shadow-home-float dark:border-charcoal-700 dark:bg-charcoal-900 animate-pop"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Cover + Step Dots */}
-        <div className="relative h-32 w-full overflow-hidden bg-mist-100">
-          <img
-            src={page === 0 ? './lineart-duo.jpg' : page === 1 ? './home-hero.jpg' : './goal-tokyo.jpg'}
-            alt="新手教學"
-            className={`h-full w-full transition-all duration-500 ${
-              page === 0 ? 'object-contain py-1' : 'object-cover'
-            }`}
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-charcoal-950/80 via-charcoal-950/25 to-transparent" />
+        {/* Clean Stone-Paper Editorial Top Banner (Zero Muddy Dark Scrim!) */}
+        <div className="relative border-b border-mist-200/80 bg-[#F6F5F1] px-6 pb-4 pt-5 dark:border-charcoal-800 dark:bg-charcoal-800">
           <button
             onClick={handleClose}
             aria-label="關閉教學"
-            className="absolute right-4 top-4 rounded-full bg-white/90 p-1.5 text-charcoal-900"
+            className="absolute right-4 top-4 rounded-full bg-white p-1.5 text-charcoal-700 shadow-sm hover:bg-mist-100 dark:bg-charcoal-900 dark:text-slate-200"
           >
             <X className="h-4 w-4" />
           </button>
-          <div className="absolute bottom-3.5 left-5 right-5 flex items-end justify-between text-white">
-            <div>
-              <div className="text-[11px] font-bold text-mist-200">
-                1 分鐘看懂怎麼用（第 {page + 1} / 3 頁）
-              </div>
-              <h3 className="text-base font-extrabold">
-                {page === 0 && '「自己」和「我們家」差在哪？'}
-                {page === 1 && '不用天天記帳，只要做 2 件事'}
-                {page === 2 && '平常怎麼把小錢變成夢想？'}
-              </h3>
+          <div className="flex h-28 items-center justify-center">
+            <img
+              src={page === 0 ? './lineart-duo.png' : page === 1 ? './lineart-notebook.png' : './lineart-savings.png'}
+              alt="新手教學"
+              className="h-24 w-auto object-contain transition-all duration-300 dark:invert"
+            />
+          </div>
+          <div className="mt-2">
+            <div className="text-[11px] font-bold text-sage-600 dark:text-emerald-400">
+              1 分鐘看懂怎麼用（第 {page + 1} / 3 頁）
             </div>
+            <h3 className="mt-0.5 text-base font-extrabold text-charcoal-900 dark:text-white">
+              {page === 0 && '「自己」和「我們家」差在哪？'}
+              {page === 1 && '不用天天記帳，只要做 2 件事'}
+              {page === 2 && '平常怎麼把小錢變成夢想？'}
+            </h3>
           </div>
         </div>
 

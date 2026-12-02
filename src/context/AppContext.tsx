@@ -457,7 +457,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         name: goal.name,
         amount: goal.currentAmount,
         achievedDate: today,
-        coverImage: goal.coverImage || './goal-kyoto.jpg',
+        coverImage: goal.coverImage || './lineart-savings.png',
         memoryNote: memoryNote.trim() || '一步步穩健累積，終於一起實現了這個夢想！',
         outcome,
       };

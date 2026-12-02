@@ -540,9 +540,9 @@ export const LedgerView: React.FC = () => {
             <div className="home-card overflow-hidden rounded-[28px]">
               <div className="flex flex-col items-center bg-[#F6F5F1] px-6 pb-5 pt-6 text-center dark:bg-charcoal-800/50">
                 <img
-                  src="./lineart-notebook.jpg"
+                  src="./lineart-notebook.png"
                   alt="全新的一頁帳本"
-                  className="h-32 w-60 object-contain mix-blend-multiply dark:mix-blend-normal dark:rounded-2xl"
+                  className="h-32 w-56 object-contain dark:invert"
                 />
                 <div className="mt-2 text-sm font-extrabold text-charcoal-900 dark:text-white">
                   這個月還是全新的一頁

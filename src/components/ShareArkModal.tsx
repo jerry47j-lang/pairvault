@@ -45,11 +45,11 @@ export const ShareArkModal: React.FC = () => {
         </div>
 
         <div className="space-y-4 p-6">
-          <div className="overflow-hidden rounded-2xl bg-mist-100/80 px-4 py-2 dark:bg-charcoal-800/60">
+          <div className="overflow-hidden rounded-2xl bg-[#F6F5F1] px-4 py-3 dark:bg-charcoal-800/60">
             <img
-              src="./lineart-duo.jpg"
+              src="./lineart-duo.png"
               alt="一起過好生活"
-              className="mx-auto h-28 w-full object-contain"
+              className="mx-auto h-28 w-full object-contain dark:invert"
             />
           </div>
 

@@ -9,6 +9,7 @@ import {
   getGoalEtaLabel,
 } from '../utils/financeEngine';
 import { EChartBox } from '../components/EChartBox';
+import { resolveGoalCover } from '../components/GoalCreateModal';
 import { InfoTip } from '../components/InfoTip';
 import { MoneyText } from '../components/MoneyText';
 import { AiCfoView } from './AiCfoView';
@@ -158,9 +159,9 @@ export const InsightsView: React.FC = () => {
             <div className="home-card overflow-hidden rounded-[28px]">
               <div className="flex flex-col items-center bg-[#F6F5F1] px-6 py-10 text-center dark:bg-charcoal-800/50">
                 <img
-                  src="./lineart-savings.jpg"
+                  src="./lineart-savings.png"
                   alt="建立第一個夢想"
-                  className="h-32 w-44 object-contain mix-blend-multiply dark:mix-blend-normal dark:rounded-2xl"
+                  className="h-28 w-40 object-contain dark:invert"
                 />
                 <div className="mt-3 text-sm font-extrabold text-charcoal-900 dark:text-white">
                   還沒有任何夢想目標
@@ -181,7 +182,7 @@ export const InsightsView: React.FC = () => {
               {visibleGoals.map((goal) => {
                 const pct = Math.min(100, Math.round((goal.currentAmount / goal.targetAmount) * 100));
                 const isComplete = goal.currentAmount >= goal.targetAmount;
-                const cover = goal.coverImage || './lineart-savings.jpg';
+                const cover = resolveGoalCover(goal.coverImage);
                 const mePct =
                   goal.currentAmount > 0
                     ? Math.round((goal.meContributed / goal.currentAmount) * 100)
@@ -218,7 +219,7 @@ export const InsightsView: React.FC = () => {
                         <img
                           src={cover}
                           alt={goal.name}
-                          className="h-28 w-full scale-110 object-contain mix-blend-multiply dark:mix-blend-normal dark:rounded-xl dark:scale-100"
+                          className="h-24 w-full object-contain dark:invert"
                         />
                       </div>
                     </div>
@@ -334,9 +335,9 @@ export const InsightsView: React.FC = () => {
                     className="flex items-center gap-3 rounded-2xl bg-mist-50 p-3 dark:bg-charcoal-800/60"
                   >
                     <img
-                      src={ag.coverImage}
+                      src={resolveGoalCover(ag.coverImage)}
                       alt={ag.name}
-                      className="h-12 w-14 shrink-0 rounded-xl bg-[#F6F5F1] object-contain p-1 mix-blend-multiply dark:mix-blend-normal"
+                      className="h-12 w-14 shrink-0 rounded-xl bg-[#F6F5F1] object-contain p-1 dark:bg-charcoal-800 dark:invert"
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
@@ -381,12 +382,9 @@ export const InsightsView: React.FC = () => {
               {flowData.links.length === 0 ? (
                 <div className="overflow-hidden rounded-2xl bg-[#F6F5F1] px-6 py-8 text-center dark:bg-charcoal-800/40">
                   <img
-                    src="./lineart-notebook.jpg"
-                    onError={(e) => {
-                      (e.currentTarget as HTMLImageElement).src = './lineart-savings.jpg';
-                    }}
+                    src="./lineart-notebook.png"
                     alt="尚無收支水流資料"
-                    className="mx-auto h-28 w-44 object-contain mix-blend-multiply dark:mix-blend-normal dark:rounded-xl"
+                    className="mx-auto h-28 w-48 object-contain dark:invert"
                   />
                   <div className="mt-2 text-sm font-extrabold text-charcoal-900 dark:text-white">
                     尚無收支水流資料

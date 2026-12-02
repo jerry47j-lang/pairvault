@@ -27,7 +27,7 @@ export const GoalCompleteModal: React.FC = () => {
       >
         <div className="relative h-44 w-full overflow-hidden">
           <img
-            src={goal.coverImage || './goal-kyoto.jpg'}
+            src={goal.coverImage?.replace(/\.jpg$/, '.png') || './lineart-savings.png'}
             alt={goal.name}
             className="h-full w-full object-cover"
           />

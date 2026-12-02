@@ -3,28 +3,39 @@ import { Target, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 export const LINEART_GOAL_COVERS = [
-  { id: 'savings', label: '通用存錢', src: './lineart-savings.jpg' },
-  { id: 'travel', label: '旅行探索', src: './lineart-travel.jpg' },
-  { id: 'home', label: '理想小家', src: './lineart-home.jpg' },
-  { id: 'duo', label: '共同目標', src: './lineart-duo.jpg' },
+  { id: 'savings', label: '存錢撲滿', src: './lineart-savings.png' },
+  { id: 'travel', label: '旅行探索', src: './lineart-travel.png' },
+  { id: 'home', label: '理想小家', src: './lineart-home.png' },
+  { id: 'milestone', label: '成長存款', src: './lineart-milestone.png' },
 ];
 
 export function inferGoalCover(name: string): string {
-  if (/旅|出國|機票|日本|東京|歐洲|度假/.test(name)) return './lineart-travel.jpg';
-  if (/家|房|租|裝潢|家具/.test(name)) return './lineart-home.jpg';
-  if (/結婚|雙人|我們|伴侶/.test(name)) return './lineart-duo.jpg';
-  return './lineart-savings.jpg';
+  if (/旅|出國|機票|日本|東京|歐洲|度假/.test(name)) return './lineart-travel.png';
+  if (/家|房|租|裝潢|家具/.test(name)) return './lineart-home.png';
+  if (/桶金|投資|退休|財富|股|里程碑/.test(name)) return './lineart-milestone.png';
+  return './lineart-savings.png';
+}
+
+/** Auto-upgrades any legacy .jpg goal cover saved in localStorage to crisp transparent .png */
+export function resolveGoalCover(raw?: string): string {
+  if (!raw) return './lineart-savings.png';
+  if (raw.endsWith('.png')) return raw;
+  if (/travel|tokyo|kyoto/i.test(raw)) return './lineart-travel.png';
+  if (/home/i.test(raw)) return './lineart-home.png';
+  if (/million|milestone/i.test(raw)) return './lineart-milestone.png';
+  if (/duo/i.test(raw)) return './lineart-duo.png';
+  return './lineart-savings.png';
 }
 
 /**
  * Direct "+ 新增夢想" Modal accessible in 1 tap from Home or Dreams tab.
- * Features smart auto-matching + 4-style unified Noritake mono-line cover picker.
+ * Features smart auto-matching + 4-style unified transparent Noritake mono-line cover picker.
  */
 export const GoalCreateModal: React.FC = () => {
   const { state, createGoalModalOpen, setCreateGoalModalOpen, addGoal } = useApp();
   const [name, setName] = useState('');
   const [target, setTarget] = useState('100000');
-  const [cover, setCover] = useState('./lineart-savings.jpg');
+  const [cover, setCover] = useState('./lineart-savings.png');
   const [manualCover, setManualCover] = useState(false);
 
   if (!createGoalModalOpen) return null;
@@ -55,7 +66,7 @@ export const GoalCreateModal: React.FC = () => {
 
     setName('');
     setTarget('100000');
-    setCover('./lineart-savings.jpg');
+    setCover('./lineart-savings.png');
     setManualCover(false);
     setCreateGoalModalOpen(false);
   };
@@ -143,7 +154,7 @@ export const GoalCreateModal: React.FC = () => {
                     <img
                       src={c.src}
                       alt={c.label}
-                      className="mx-auto h-11 w-full object-contain mix-blend-multiply"
+                      className="mx-auto h-11 w-full object-contain"
                     />
                     <div className="mt-1 text-[10px] font-extrabold text-[#22252A]">{c.label}</div>
                   </button>

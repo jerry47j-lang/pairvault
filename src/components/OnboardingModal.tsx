@@ -5,10 +5,10 @@ import { CurrencyCode } from '../types/finance';
 import { GuideBubble } from './GuideBubble';
 
 const GOAL_PRESETS = [
-  { name: '旅行探索基金', target: 100000, cover: './lineart-travel.jpg' },
-  { name: '理想小家基金', target: 1500000, cover: './lineart-home.jpg' },
-  { name: '6 個月安心預備金', target: 250000, cover: './lineart-savings.jpg' },
-  { name: '第一桶金里程碑', target: 1000000, cover: './lineart-savings.jpg' },
+  { name: '旅行探索基金', target: 100000, cover: './lineart-travel.png' },
+  { name: '理想小家基金', target: 1500000, cover: './lineart-home.png' },
+  { name: '6 個月安心預備金', target: 250000, cover: './lineart-savings.png' },
+  { name: '第一桶金里程碑', target: 1000000, cover: './lineart-milestone.png' },
 ];
 
 /**
@@ -92,11 +92,11 @@ export const OnboardingModal: React.FC = () => {
           {/* STEP 1: Wallet Mode + Names (Teaches 自己 vs 我們家 live!) */}
           {step === 1 && (
             <div className="space-y-4 animate-fade-in">
-              <div className="overflow-hidden rounded-2xl bg-mist-100/80 px-4 py-2 dark:bg-charcoal-800/60">
+              <div className="overflow-hidden rounded-2xl bg-[#F6F5F1] px-4 py-3 dark:bg-charcoal-800/60">
                 <img
-                  src="./lineart-duo.jpg"
+                  src="./lineart-duo.png"
                   alt="日系極簡線條人物"
-                  className="mx-auto h-32 w-full object-contain"
+                  className="mx-auto h-32 w-full object-contain dark:invert"
                 />
               </div>
 
@@ -404,19 +404,22 @@ export const OnboardingModal: React.FC = () => {
                 }
               />
 
-              <div className="overflow-hidden rounded-[24px] border border-mist-200 bg-mist-50 dark:border-charcoal-700 dark:bg-charcoal-800/70">
-                <div className="relative h-28 w-full overflow-hidden">
-                  <img
-                    src={GOAL_PRESETS[selectedPreset].cover}
-                    alt={displayGoal}
-                    className="h-full w-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-charcoal-950/75 via-charcoal-950/20 to-transparent" />
-                  <div className="absolute bottom-3 left-4 text-white">
-                    <div className="inline-flex items-center gap-1 text-[10px] font-bold text-mist-200">
+              <div className="overflow-hidden rounded-[24px] border border-mist-200 bg-white dark:border-charcoal-700 dark:bg-charcoal-800/70">
+                <div className="grid grid-cols-12 items-center bg-[#F6F5F1] px-5 py-4 dark:bg-charcoal-800">
+                  <div className="col-span-7 pr-2">
+                    <div className="inline-flex items-center gap-1 text-[10px] font-extrabold text-sage-600 dark:text-emerald-400">
                       <Sparkles className="h-3 w-3" /> 你的第一個夢想
                     </div>
-                    <div className="text-base font-extrabold">{displayGoal}</div>
+                    <div className="mt-1 text-base font-extrabold text-charcoal-900 dark:text-white">
+                      {displayGoal}
+                    </div>
+                  </div>
+                  <div className="col-span-5 flex items-center justify-center">
+                    <img
+                      src={GOAL_PRESETS[selectedPreset].cover}
+                      alt={displayGoal}
+                      className="h-20 w-full object-contain dark:invert"
+                    />
                   </div>
                 </div>
 

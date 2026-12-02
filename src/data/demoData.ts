@@ -622,7 +622,7 @@ export function createDemoState(): AppState {
         targetDate: '2027-04',
         monthlyTarget: 12000,
         accentColor: '#5C7668',
-        coverImage: './goal-kyoto.jpg',
+        coverImage: './lineart-travel.png',
       },
       {
         id: 'g_2',
@@ -637,7 +637,7 @@ export function createDemoState(): AppState {
         targetDate: '2028-06',
         monthlyTarget: 42000,
         accentColor: '#22252A',
-        coverImage: './goal-home.jpg',
+        coverImage: './lineart-home.png',
       },
       {
         id: 'g_3',
@@ -652,7 +652,7 @@ export function createDemoState(): AppState {
         targetDate: '2027-03',
         monthlyTarget: 15000,
         accentColor: '#5C7668',
-        coverImage: './goal-calm.jpg',
+        coverImage: './lineart-savings.png',
       },
       {
         id: 'g_4',
@@ -667,7 +667,7 @@ export function createDemoState(): AppState {
         targetDate: '2028-05',
         monthlyTarget: 20000,
         accentColor: '#5C7668',
-        coverImage: './goal-million.jpg',
+        coverImage: './lineart-milestone.png',
       },
     ],
     achievedGoals: [
@@ -677,7 +677,7 @@ export function createDemoState(): AppState {
         name: '沖繩五天四夜放空旅',
         amount: 65000,
         achievedDate: '2026-08-18',
-        coverImage: './goal-kyoto.jpg',
+        coverImage: './lineart-travel.png',
         memoryNote: '發薪先存真的完全沒壓力，去玩回來存款還變多了！',
         outcome: 'realized',
       },
@@ -959,7 +959,7 @@ export function createCleanStarterState(
             targetDate: '2027-12',
             monthlyTarget: Math.max(1000, monthlySaveTarget),
             accentColor: '#5C7668',
-            coverImage: firstGoalCover || './goal-kyoto.jpg',
+            coverImage: firstGoalCover || './lineart-savings.png',
           },
         ]
       : [],

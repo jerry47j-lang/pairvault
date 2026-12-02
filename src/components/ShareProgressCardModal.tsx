@@ -3,6 +3,7 @@ import { Download, Eye, EyeOff, Share2, Sparkles, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { getGoalEtaLabel } from '../utils/financeEngine';
 import { BrandMark } from './BrandMark';
+import { resolveGoalCover } from './GoalCreateModal';
 
 /**
  * POPEYE / Noritake Editorial Art-Print Shareable Achievement Card (1080x1350 PNG)
@@ -19,7 +20,7 @@ export const ShareProgressCardModal: React.FC = () => {
   const pct = Math.min(100, Math.round((goal.currentAmount / Math.max(1, goal.targetAmount)) * 100));
   const currentYM = new Date().toISOString().slice(0, 7);
   const saveCount = state.monthlySaveMonth === currentYM ? state.monthlySaveCount ?? 0 : 0;
-  const coverSrc = goal.coverImage || './lineart-savings.jpg';
+  const coverSrc = resolveGoalCover(goal.coverImage);
   const dateStamp = new Date().toISOString().slice(0, 7).replace('-', '.');
 
   const subtitleLine = hideAmount
