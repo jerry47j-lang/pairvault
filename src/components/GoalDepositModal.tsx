@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { PiggyBank, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { playPebblePop } from '../utils/soundFx';
 import { MoneyText } from './MoneyText';
 
 /**
@@ -112,11 +113,14 @@ export const GoalDepositModal: React.FC = () => {
               或點下方快速帶入：
             </div>
             <div className="grid grid-cols-4 gap-1.5">
-              {[500, 1000, 3000, 5000].map((preset) => (
+              {[500, 1000, 3000, 5000].map((preset, idx) => (
                 <button
                   key={preset}
                   type="button"
-                  onClick={() => setAmountInput(String((Number(amountInput) || 0) + preset))}
+                  onClick={() => {
+                    playPebblePop(idx);
+                    setAmountInput(String((Number(amountInput) || 0) + preset));
+                  }}
                   className="rounded-xl border border-mist-200 bg-mist-50 py-1.5 text-xs font-bold text-charcoal-700 hover:border-charcoal-900 hover:bg-white dark:border-charcoal-700 dark:bg-charcoal-800 dark:text-slate-200"
                 >
                   +{preset.toLocaleString()}

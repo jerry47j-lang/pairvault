@@ -5,6 +5,7 @@ import { CurrencyCode, PartnerId, SpaceScope, SplitMode, TxType } from '../types
 import { CURRENCY_RATES_TO_TWD, CURRENCY_SYMBOLS } from '../data/demoData';
 import { evaluateSimpleCalc } from '../utils/financeEngine';
 import { parseNaturalEntry } from '../utils/aiCfo';
+import { playNumpadKey, playPebblePop, playToggleSwitch } from '../utils/soundFx';
 
 interface SpeechRecognitionEventLike {
   results: {
@@ -108,6 +109,7 @@ export const QuickAddModal: React.FC = () => {
     .slice(0, 8);
 
   const handleKey = (k: string) => {
+    playNumpadKey(k);
     if (k === 'DEL') {
       setExpr((prev) => prev.slice(0, -1));
       return;
@@ -250,6 +252,7 @@ export const QuickAddModal: React.FC = () => {
               <button
                 type="button"
                 onClick={() => {
+                  playToggleSwitch(false);
                   setTxType('expense');
                   setCategoryId('food');
                 }}
@@ -264,6 +267,7 @@ export const QuickAddModal: React.FC = () => {
               <button
                 type="button"
                 onClick={() => {
+                  playToggleSwitch(true);
                   setTxType('income');
                   setCategoryId('salary');
                 }}
@@ -479,13 +483,16 @@ export const QuickAddModal: React.FC = () => {
 
               {/* Step ③: Categories */}
               <div className="grid grid-cols-4 gap-1.5">
-                {filteredCats.map((cat) => {
+                {filteredCats.map((cat, idx) => {
                   const active = categoryId === cat.id;
                   return (
                     <button
                       key={cat.id}
                       type="button"
-                      onClick={() => setCategoryId(cat.id)}
+                      onClick={() => {
+                        playPebblePop(idx);
+                        setCategoryId(cat.id);
+                      }}
                       className={`flex items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-bold transition ${
                         active
                           ? 'bg-charcoal-900 text-white dark:bg-white dark:text-charcoal-900'

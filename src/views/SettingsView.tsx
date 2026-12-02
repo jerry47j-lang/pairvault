@@ -15,7 +15,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { isSoundEnabled, playDepositPop, setSoundEnabled } from '../utils/soundFx';
+import { isSoundEnabled, playDepositPop, playToggleSwitch, setSoundEnabled } from '../utils/soundFx';
 import { parseCsvTransactions } from '../utils/financeEngine';
 import { CurrencyCode } from '../types/finance';
 import { SHARE_ARK_URL } from '../data/demoData';
@@ -72,6 +72,7 @@ export const SettingsView: React.FC = () => {
             <button
               onClick={() => {
                 const next = !soundOn;
+                if (!next) playToggleSwitch(false);
                 setSoundOn(next);
                 setSoundEnabled(next);
                 if (next) playDepositPop();

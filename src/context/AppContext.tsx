@@ -19,7 +19,13 @@ import {
   createZeroStartState,
 } from '../data/demoData';
 import { calculateSettlement, toTWD } from '../utils/financeEngine';
-import { playDepositPop, playGoalCelebrate, playSaveChime } from '../utils/soundFx';
+import {
+  playDepositPop,
+  playGoalCelebrate,
+  playPebblePop,
+  playSaveChime,
+  playSoftDelete,
+} from '../utils/soundFx';
 
 const STORAGE_KEY = 'pairvault_calm_v6';
 
@@ -441,6 +447,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       ...prev,
       accounts: prev.accounts.filter((a) => a.id !== accountId),
     }));
+    playSoftDelete();
     showToast('已移除該帳戶');
   };
 
@@ -533,6 +540,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       ...prev,
       transactions: prev.transactions.filter((t) => t.id !== id),
     }));
+    playSoftDelete();
     showToast(`已刪除「${target.merchant}」`, () => {
       setState((prev) => ({
         ...prev,
@@ -560,6 +568,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           : t
       ),
     }));
+    playSaveChime();
     showToast(`↗ 已將「${prevTx.merchant}」轉到我們家`, () => {
       setState((prev) => ({
         ...prev,
@@ -569,6 +578,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const toggleReaction = (txId: string, emoji: string) => {
+    playPebblePop(2);
     setState((prev) => ({
       ...prev,
       transactions: prev.transactions.map((tx) => {
@@ -611,6 +621,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return;
     }
     setState((prev) => ({ ...prev, transactions: [...txs, ...prev.transactions] }));
+    playSaveChime();
     showToast(`✅ 成功匯入 ${txs.length} 筆（去重 ${skippedCount} 筆）`);
   };
 
@@ -643,6 +654,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       ],
     }));
     setSettlementModalOpen(false);
+    playSaveChime();
     showToast('✨ 本月共同帳單已結清', () => undoLastSettlement(batchId));
   };
 
@@ -658,16 +670,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         settlements: prev.settlements.filter((s) => s.id !== settlementId),
       };
     });
+    playSoftDelete();
     showToast('已撤銷結算');
   };
 
   const addHolding: AppContextValue['addHolding'] = (h) => {
     setState((prev) => ({ ...prev, holdings: [{ ...h, id: `h_${Date.now()}` }, ...prev.holdings] }));
+    playSaveChime();
     showToast(`📈 已加入持股：${h.symbol}`);
   };
 
   const deleteHolding = (id: string) => {
     setState((prev) => ({ ...prev, holdings: prev.holdings.filter((h) => h.id !== id) }));
+    playSoftDelete();
     showToast('已移除持股');
   };
 
@@ -682,6 +697,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const addGoal: AppContextValue['addGoal'] = (g) => {
     setState((prev) => ({ ...prev, goals: [{ ...g, id: `g_${Date.now()}` }, ...prev.goals] }));
+    playSaveChime();
     showToast(`已建立新夢想：${g.name}`);
   };
 
@@ -690,11 +706,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       ...prev,
       goals: prev.goals.map((g) => (g.id === id ? { ...g, ...patch } : g)),
     }));
+    playSaveChime();
     showToast('✅ 已更新夢想目標');
   };
 
   const deleteGoal = (id: string) => {
     setState((prev) => ({ ...prev, goals: prev.goals.filter((g) => g.id !== id) }));
+    playSoftDelete();
     showToast('已移除該夢想目標');
   };
 
@@ -741,6 +759,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         { ...a, id: `acc_${Date.now()}`, lastUpdated: new Date().toISOString().slice(0, 10) },
       ],
     }));
+    playSaveChime();
     showToast(`已新增帳戶：${a.name}`);
   };
 
@@ -752,6 +771,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const deleteRecurring = (id: string) => {
     setState((prev) => ({ ...prev, recurring: prev.recurring.filter((r) => r.id !== id) }));
+    playSoftDelete();
     showToast('已移除固定帳單');
   };
 

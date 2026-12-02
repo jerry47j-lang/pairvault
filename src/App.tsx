@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Bell,
   BookOpen,
@@ -17,6 +17,7 @@ import {
   Waves,
 } from 'lucide-react';
 import { AppProvider, useApp } from './context/AppContext';
+import { installGlobalTactileSound, playToggleSwitch } from './utils/soundFx';
 import { NavTab, SpaceView } from './types/finance';
 import { OnboardingModal } from './components/OnboardingModal';
 import { GuidedTourModal } from './components/GuidedTourModal';
@@ -65,6 +66,10 @@ const AppShell: React.FC = () => {
 
   const [notifOpen, setNotifOpen] = useState(false);
   const unreadCount = state.notifications.filter((n) => !n.read).length;
+
+  useEffect(() => {
+    return installGlobalTactileSound();
+  }, []);
 
   // Crystal-clear 2-Pocket Switcher inspired by OsidOri (Zero cognitive overload!)
   const spaceTabs: {
@@ -182,7 +187,10 @@ const AppShell: React.FC = () => {
                   return (
                     <button
                       key={t.id}
-                      onClick={() => setActiveView(t.id)}
+                      onClick={() => {
+                        playToggleSwitch(t.id === 'shared');
+                        setActiveView(t.id);
+                      }}
                       className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-extrabold transition-all duration-200 sm:gap-1.5 sm:px-4 ${
                         active
                           ? 'bg-charcoal-900 text-white shadow-sm dark:bg-white dark:text-charcoal-900'
@@ -220,7 +228,10 @@ const AppShell: React.FC = () => {
               )}
 
               <button
-                onClick={togglePrivacyBlur}
+                onClick={() => {
+                  playToggleSwitch(!state.privacyBlur);
+                  togglePrivacyBlur();
+                }}
                 title="隱藏金額（快捷鍵 H）"
                 className={`rounded-xl p-1.5 transition sm:p-2 ${
                   state.privacyBlur
@@ -232,7 +243,10 @@ const AppShell: React.FC = () => {
               </button>
 
               <button
-                onClick={toggleDarkMode}
+                onClick={() => {
+                  playToggleSwitch(!state.darkMode);
+                  toggleDarkMode();
+                }}
                 title="切換淺灰 / 深灰模式"
                 className="rounded-xl p-1.5 text-charcoal-500 hover:bg-mist-200/70 dark:text-slate-400 dark:hover:bg-charcoal-800 sm:p-2"
               >
