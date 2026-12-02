@@ -36,8 +36,15 @@ interface AppContextValue {
   quickAddOpen: boolean;
   quickAddInitialMode: 'manual' | 'receipt' | 'voice';
   quickAddPresetDate: string | null;
-  openQuickAdd: (mode?: 'manual' | 'receipt' | 'voice', presetDate?: string) => void;
+  quickAddPresetType: 'expense' | 'income' | null;
+  openQuickAdd: (
+    mode?: 'manual' | 'receipt' | 'voice',
+    presetDate?: string,
+    presetType?: 'expense' | 'income'
+  ) => void;
   closeQuickAdd: () => void;
+  createGoalModalOpen: boolean;
+  setCreateGoalModalOpen: (open: boolean) => void;
   selectedMonth: string; // YYYY-MM
   setSelectedMonth: (ym: string) => void;
   shiftSelectedMonth: (delta: number) => void;
@@ -171,6 +178,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [quickAddInitialMode, setQuickAddInitialMode] = useState<'manual' | 'receipt' | 'voice'>('manual');
   const [quickAddPresetDate, setQuickAddPresetDate] = useState<string | null>(null);
+  const [quickAddPresetType, setQuickAddPresetType] = useState<'expense' | 'income' | null>(null);
+  const [createGoalModalOpen, setCreateGoalModalOpen] = useState(false);
   const [selectedMonth, setSelectedMonth] = useState<string>(() => new Date().toISOString().slice(0, 7));
   const [recurringModalOpen, setRecurringModalOpen] = useState(false);
   const [welcomeBannerVisible, setWelcomeBannerVisible] = useState(false);
@@ -235,14 +244,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return () => window.removeEventListener('keydown', handler);
   }, []);
 
-  const openQuickAdd = (mode: 'manual' | 'receipt' | 'voice' = 'manual', presetDate?: string) => {
+  const openQuickAdd = (
+    mode: 'manual' | 'receipt' | 'voice' = 'manual',
+    presetDate?: string,
+    presetType?: 'expense' | 'income'
+  ) => {
     setQuickAddInitialMode(mode);
     setQuickAddPresetDate(presetDate ?? null);
+    setQuickAddPresetType(presetType ?? null);
     setQuickAddOpen(true);
   };
   const closeQuickAdd = () => {
     setQuickAddOpen(false);
     setQuickAddPresetDate(null);
+    setQuickAddPresetType(null);
   };
 
   const shiftSelectedMonth = (delta: number) => {
@@ -808,8 +823,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         quickAddOpen,
         quickAddInitialMode,
         quickAddPresetDate,
+        quickAddPresetType,
         openQuickAdd,
         closeQuickAdd,
+        createGoalModalOpen,
+        setCreateGoalModalOpen,
         selectedMonth,
         setSelectedMonth,
         shiftSelectedMonth,

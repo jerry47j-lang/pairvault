@@ -537,24 +537,34 @@ export const LedgerView: React.FC = () => {
           </div>
 
           {grouped.length === 0 ? (
-            <div className="home-card rounded-[28px] p-8 text-center">
-              <img
-                src="./lineart-duo.jpg"
-                alt="開始輕鬆記帳"
-                className="mx-auto mb-3 h-28 w-36 rounded-2xl object-contain"
-              />
-              <div className="text-sm font-extrabold text-charcoal-900 dark:text-white">
-                這個月還沒有收支紀錄
+            <div className="home-card overflow-hidden rounded-[28px]">
+              <div className="flex flex-col items-center bg-[#F6F5F1] px-6 pb-5 pt-6 text-center dark:bg-charcoal-800/50">
+                <img
+                  src="./lineart-notebook.jpg"
+                  alt="全新的一頁帳本"
+                  className="h-32 w-60 object-contain mix-blend-multiply dark:mix-blend-normal dark:rounded-2xl"
+                />
+                <div className="mt-2 text-sm font-extrabold text-charcoal-900 dark:text-white">
+                  這個月還是全新的一頁
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-charcoal-500">
+                  小零錢不用記。領薪水或有大筆開銷時，點下方按鈕隨手記一筆就好。
+                </p>
               </div>
-              <p className="mt-1 text-xs text-charcoal-500">
-                領到薪水、打工收入，或有一筆大開銷時再隨手記下來就好！
-              </p>
-              <button
-                onClick={() => openQuickAdd('manual')}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-charcoal-900 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-charcoal-800 dark:bg-white dark:text-charcoal-900"
-              >
-                <Plus className="h-3.5 w-3.5" /> 記下第一筆收支
-              </button>
+              <div className="grid grid-cols-2 gap-2 p-4">
+                <button
+                  onClick={() => openQuickAdd('manual', undefined, 'expense')}
+                  className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-2xl bg-charcoal-900 py-2.5 text-xs font-extrabold text-white transition hover:bg-charcoal-800 active:scale-95 dark:bg-white dark:text-charcoal-900"
+                >
+                  <Plus className="h-3.5 w-3.5" /> 記一筆支出
+                </button>
+                <button
+                  onClick={() => openQuickAdd('manual', undefined, 'income')}
+                  className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-2xl border border-sage-200 bg-sage-100/80 py-2.5 text-xs font-extrabold text-sage-600 transition hover:bg-sage-100 active:scale-95 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300"
+                >
+                  <Plus className="h-3.5 w-3.5" /> 記一筆收入
+                </button>
+              </div>
             </div>
           ) : (
             <div className="space-y-3.5">

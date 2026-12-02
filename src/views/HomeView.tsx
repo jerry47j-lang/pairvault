@@ -97,6 +97,7 @@ export const HomeView: React.FC = () => {
     setPaydayModalOpen,
     setCheckInModalOpen,
     setCompletingGoalId,
+    setCreateGoalModalOpen,
     setDepositingGoalId,
     setSharingGoalId,
     setRecurringModalOpen,
@@ -403,12 +404,12 @@ export const HomeView: React.FC = () => {
         </div>
       </section>
 
-      {/* STEP 03: DREAM GOALS WITH UNIFIED NORITAKE MONO-LINE ART + KA-CHING QUICK SAVES */}
+      {/* STEP 03: DREAM GOALS — ASYMMETRIC MAGAZINE SPLIT CARDS + DIRECT "+ 新增夢想" */}
       <section>
         <StepHeader
           step="03"
           title={isPersonal ? '夢想存錢罐' : '共同夢想'}
-          tip="幫想達成的目標設一個進度條。點「存錢進去」可輸入任何金額（如 800 元），點「分享進度卡」還能輸出隱藏金額的雜誌風美圖。"
+          tip="幫想達成的目標設一個進度條。點「新增夢想」可直接建立，點「存錢進去」可輸入任何金額（如 800 元）。"
           badge={
             monthlySaveCount > 0 ? (
               <span className="shrink-0 whitespace-nowrap rounded-full bg-sage-100 px-2 py-0.5 text-[10px] font-extrabold text-sage-600 dark:bg-emerald-500/20 dark:text-emerald-300">
@@ -417,31 +418,36 @@ export const HomeView: React.FC = () => {
             ) : undefined
           }
           action={
-            <button
-              onClick={() => setActiveTab('insights')}
-              className="inline-flex items-center gap-0.5 whitespace-nowrap text-xs font-bold text-charcoal-500 hover:text-charcoal-900 dark:text-slate-400"
-            >
-              管理 <ChevronRight className="h-3.5 w-3.5" />
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setCreateGoalModalOpen(true)}
+                className="inline-flex items-center gap-1 whitespace-nowrap rounded-xl bg-charcoal-900 px-2.5 py-1.5 text-xs font-extrabold text-white transition hover:bg-charcoal-800 active:scale-95 dark:bg-white dark:text-charcoal-900"
+              >
+                <Plus className="h-3.5 w-3.5" /> 新增夢想
+              </button>
+            </div>
           }
         />
 
         {visibleGoals.length === 0 ? (
-          <div className="home-card rounded-[26px] p-6 text-center">
-            <img
-              src="./lineart-savings.jpg"
-              alt="建立第一個夢想"
-              className="mx-auto mb-2.5 h-24 w-32 rounded-2xl bg-[#F3F1EC] object-contain"
-            />
-            <div className="text-sm font-extrabold text-charcoal-900 dark:text-white">
-              還沒有進行中的夢想
+          <div className="home-card overflow-hidden rounded-[26px]">
+            <div className="flex flex-col items-center bg-[#F6F5F1] px-6 py-6 text-center dark:bg-charcoal-800/50">
+              <img
+                src="./lineart-savings.jpg"
+                alt="建立第一個夢想"
+                className="h-28 w-40 object-contain mix-blend-multiply dark:mix-blend-normal dark:rounded-2xl"
+              />
+              <div className="mt-2 text-sm font-extrabold text-charcoal-900 dark:text-white">
+                還沒有進行中的夢想
+              </div>
+              <button
+                onClick={() => setCreateGoalModalOpen(true)}
+                className="mt-3 inline-flex items-center gap-1 rounded-xl bg-charcoal-900 px-4 py-2 text-xs font-extrabold text-white dark:bg-white dark:text-charcoal-900"
+              >
+                <Plus className="h-3.5 w-3.5" /> 建立第一個夢想
+              </button>
             </div>
-            <button
-              onClick={() => setActiveTab('insights')}
-              className="mt-3 rounded-xl bg-charcoal-900 px-4 py-2 text-xs font-extrabold text-white dark:bg-white dark:text-charcoal-900"
-            >
-              + 建立第一個夢想
-            </button>
           </div>
         ) : (
           <div className="space-y-3.5">
@@ -456,52 +462,54 @@ export const HomeView: React.FC = () => {
                     key={goal.id}
                     className="home-card group overflow-hidden rounded-[26px] transition duration-300 hover:shadow-home-float"
                   >
-                    {/* Clean Editorial Stone Paper Canvas for Unobstructed Mono-Line Illustration */}
-                    <div className="relative h-36 w-full overflow-hidden bg-[#F3F1EC]">
-                      <img
-                        src={cover}
-                        alt={goal.name}
-                        className="h-full w-full object-contain py-2 transition duration-500 group-hover:scale-[1.03]"
-                      />
-                      <span className="absolute left-3 top-3 rounded-full bg-[#22252A] px-2.5 py-1 text-xs font-extrabold tabular-nums text-white shadow-sm">
-                        {pct}%
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setSharingGoalId(goal.id)}
-                        className="absolute right-3 top-3 inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-mist-200 bg-white/95 px-2.5 py-1 text-[11px] font-extrabold text-charcoal-900 shadow-sm transition hover:bg-white"
-                      >
-                        <Share2 className="h-3 w-3" /> 分享進度卡
-                      </button>
-                      {/* Clean bottom hairline progress bar */}
-                      <div className="absolute inset-x-0 bottom-0 h-1 bg-mist-200/90">
-                        <div
-                          className="h-full bg-sage-600 transition-all duration-700"
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2.5 p-4">
-                      <div className="min-w-0">
-                        <div className="truncate text-sm font-extrabold text-charcoal-900 dark:text-white">
+                    {/* Asymmetric Editorial Split: Left 7 cols typography + Right 5 cols seamless blended art */}
+                    <div className="grid grid-cols-12 items-center bg-[#F6F5F1] px-4 py-4 dark:bg-charcoal-800/70">
+                      <div className="col-span-7 min-w-0 space-y-1 pr-2">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-2xl font-extrabold leading-none tabular-nums text-[#22252A] dark:text-white">
+                            {pct}%
+                          </span>
+                          <span className="rounded-full border border-mist-200 bg-white px-2 py-0.5 text-[10px] font-bold text-sage-600 dark:border-charcoal-700 dark:bg-charcoal-900 dark:text-emerald-400">
+                            {isComplete ? '已達標' : '累積中'}
+                          </span>
+                        </div>
+                        <div className="truncate pt-1 text-sm font-extrabold text-[#22252A] dark:text-white">
                           {goal.name}
                         </div>
-                        <div className="mt-0.5 text-xs font-bold text-sage-600 dark:text-emerald-400">
+                        <div className="text-xs font-bold text-sage-600 tabular-nums dark:text-emerald-400">
                           <MoneyText amountTWD={goal.currentAmount} />
                           <span className="ml-1 font-medium text-charcoal-500">
                             / <MoneyText amountTWD={goal.targetAmount} compact />
                           </span>
                         </div>
-                        <div className="mt-0.5 text-[11px] text-charcoal-500">
+                        <div className="text-[11px] text-charcoal-500">
                           {getGoalEtaLabel(goal)}
                         </div>
                       </div>
 
+                      <div className="col-span-5 flex items-center justify-center">
+                        <img
+                          src={cover}
+                          alt={goal.name}
+                          className="h-28 w-full scale-110 object-contain mix-blend-multiply transition duration-500 group-hover:scale-[1.15] dark:mix-blend-normal dark:rounded-xl dark:scale-100"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Clean progress hairline */}
+                    <div className="h-1.5 w-full bg-mist-200/80 dark:bg-charcoal-700">
+                      <div
+                        className="h-full bg-sage-600 transition-all duration-700"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+
+                    {/* Crisp Action Footer */}
+                    <div className="flex items-center justify-between gap-2 px-4 py-3">
                       {isComplete ? (
                         <button
                           onClick={() => setCompletingGoalId(goal.id)}
-                          className="shrink-0 whitespace-nowrap rounded-xl bg-sage-600 px-3 py-2 text-xs font-extrabold text-white shadow-sm hover:bg-sage-500"
+                          className="shrink-0 whitespace-nowrap rounded-xl bg-sage-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-sm hover:bg-sage-500"
                         >
                           達標！下一步
                         </button>
@@ -513,11 +521,28 @@ export const HomeView: React.FC = () => {
                           <CoinSlotIcon className="h-3.5 w-3.5" /> 存錢進去
                         </button>
                       )}
+
+                      <button
+                        type="button"
+                        onClick={() => setSharingGoalId(goal.id)}
+                        className="inline-flex items-center gap-1 whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-bold text-charcoal-500 transition hover:bg-mist-100 hover:text-charcoal-900 dark:text-slate-300 dark:hover:bg-charcoal-800"
+                      >
+                        <Share2 className="h-3.5 w-3.5" /> 分享進度卡
+                      </button>
                     </div>
                   </div>
                 );
               })}
             </div>
+
+            {visibleGoals.length > 2 && (
+              <button
+                onClick={() => setActiveTab('insights')}
+                className="w-full rounded-2xl border border-mist-200 bg-white py-2.5 text-xs font-bold text-charcoal-600 hover:text-charcoal-900 dark:border-charcoal-700 dark:bg-charcoal-900 dark:text-slate-300"
+              >
+                查看全部 {visibleGoals.length} 個夢想 →
+              </button>
+            )}
 
             {/* Integrated 10s Daily Quick-Save Strip (Triggers Ka-Ching Cash-Register Sound!) */}
             <div className="home-card rounded-[24px] p-4">

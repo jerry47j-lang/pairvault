@@ -33,6 +33,7 @@ export const QuickAddModal: React.FC = () => {
     quickAddOpen,
     quickAddInitialMode,
     quickAddPresetDate,
+    quickAddPresetType,
     closeQuickAdd,
     addTransaction,
     showToast,
@@ -73,6 +74,10 @@ export const QuickAddModal: React.FC = () => {
       );
       setPaidBy(state.activeUserId);
       setDate(quickAddPresetDate ?? new Date().toISOString().slice(0, 10));
+      if (quickAddPresetType) {
+        setTxType(quickAddPresetType);
+        setCategoryId(quickAddPresetType === 'income' ? 'salary' : 'food');
+      }
       setCurrency(state.household.primaryCurrency);
       setExpr('');
       setMerchant('');

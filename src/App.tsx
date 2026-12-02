@@ -23,6 +23,7 @@ import { GuidedTourModal } from './components/GuidedTourModal';
 import { PaydayRitualModal } from './components/PaydayRitualModal';
 import { CheckInModal } from './components/CheckInModal';
 import { GoalCompleteModal } from './components/GoalCompleteModal';
+import { GoalCreateModal } from './components/GoalCreateModal';
 import { GoalDepositModal } from './components/GoalDepositModal';
 import { ShareProgressCardModal } from './components/ShareProgressCardModal';
 import { RecurringModal } from './components/RecurringModal';
@@ -352,6 +353,7 @@ const AppShell: React.FC = () => {
       <PaydayRitualModal />
       <CheckInModal />
       <GoalCompleteModal />
+      <GoalCreateModal />
       <GoalDepositModal />
       <ShareProgressCardModal />
       <RecurringModal />
